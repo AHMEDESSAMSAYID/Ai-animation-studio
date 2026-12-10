@@ -83,7 +83,8 @@ class Ledger:
                               attempt=att["id"], checks=checks)
         return att
 
-    def _gate(self, att: dict, *, accept_unknown: bool = False, retry_override: bool = False) -> list[dict]:
+    def _gate(self, att: dict, *, accept_unknown: bool = False, retry_override: bool = False,
+              authorizing: bool = False) -> list[dict]:
         checks: list[dict] = []
         def add(name, ok, detail):
             checks.append({"check": name, "ok": bool(ok), "detail": detail})
@@ -133,7 +134,7 @@ class Ledger:
             st = self.budget_state(b)
             if att["estimated_usage"] is None:
                 policy = cfg["budget"].get("unknown_cost_policy", "require_explicit_acceptance")
-                add(f"budget:{b['scope']}", policy != "block" and accept_unknown,
+                add(f"budget:{b['scope']}", policy != "block" and (accept_unknown or not authorizing),
                     "estimated cost unknown: blocked by policy" if policy == "block" else
                     ("unknown cost explicitly accepted" if accept_unknown else "estimated cost unknown: needs explicit acceptance at authorisation"))
             else:
@@ -237,7 +238,8 @@ class Ledger:
                 raise StudioError("INVALID_TRANSITION", f"Attempt {att_id} is '{att['status']}'.")
             if override_retry_limit_reason:
                 self.ws.require_role(actor, "approver")
-            checks = self._gate(att, accept_unknown=accept_unknown_cost, retry_override=bool(override_retry_limit_reason))
+            checks = self._gate(att, accept_unknown=accept_unknown_cost, retry_override=bool(override_retry_limit_reason),
+                                authorizing=True)
             att["gate"] = {"checks": checks, "evaluated_at": now()}
             blocking = [c for c in checks if not c["ok"]]
             if blocking:

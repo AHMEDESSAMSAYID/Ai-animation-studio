@@ -31,7 +31,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--episode")
     p.add_argument("--actor")
     p.add_argument("--version", action="version", version=__version__)
-    sub = p.add_subparsers(dest="group", required=True)
+    sub = p.add_subparsers(dest="cmd_group", required=True)
 
     def grp(name, actions):
         g = sub.add_parser(name)
@@ -134,7 +134,7 @@ def run(argv: list[str]) -> dict:
     sid = a.series or ctx.get("series")
     eid = a.episode or ctx.get("episode")
     actor = a.actor or ctx.get("actor")
-    g, act = a.group, getattr(a, "action", None)
+    g, act = a.cmd_group, getattr(a, "action", None)
 
     if g == "next":
         n = next_step({"workspace": wsp, "series": sid, "episode": eid, "actor": actor})
@@ -329,12 +329,9 @@ def run(argv: list[str]) -> dict:
                 card = Shots(ep).get(a.shot)["card"]
                 target = {"episode": eid, "shot": a.shot, "scene": card["scene_id"]}
                 if not prompt or not refs:
-                    try:
-                        pr = Shots(ep).prompt(a.shot, a.purpose)
-                        prompt = prompt or pr["prompt"]
-                        refs = refs or [r["ref"] for r in pr["references"]]
-                    except StudioError:
-                        pass
+                    pr = Shots(ep).prompt(a.shot, a.purpose)  # raises e.g. KEYFRAME_FIRST
+                    prompt = prompt or pr["prompt"]
+                    refs = refs or [r["ref"] for r in pr["references"]]
             else:
                 target = {"episode": eid} if eid else {}
             if not prompt:

@@ -137,7 +137,8 @@ def load_rgba(path: str | os.PathLike) -> tuple[int, int, list[tuple[int, int, i
         from PIL import Image  # type: ignore
         with Image.open(path) as im:
             im = im.convert("RGBA")
-            return im.width, im.height, list(im.getdata())
+            data = im.get_flattened_data() if hasattr(im, "get_flattened_data") else im.getdata()
+            return im.width, im.height, [tuple(p) for p in data]
     except ImportError:
         pass
     data = pathlib.Path(path).read_bytes()
