@@ -121,6 +121,10 @@ def test_guard_hook_blocks_direct_workspace_edits(studio):
     assert out["hookSpecificOutput"]["permissionDecision"] == "deny"
     assert _hook({"tool_name": "Bash", "tool_input": {"command": f"python3 scripts/studio.py --workspace {studio.ws} next"}}, env) is None
     assert _hook({"tool_name": "Bash", "tool_input": {"command": f"ls {studio.ws}"}}, env) is None
+    assert _hook({"tool_name": "Bash", "tool_input": {"command": f"ls {studio.ws} 2>&1 | head"}}, env) is None
+    assert _hook({"tool_name": "Bash", "tool_input": {"command": f"cat {studio.ws}/x.json > /tmp/copy.json"}}, env) is None
+    out = _hook({"tool_name": "Bash", "tool_input": {"command": f"echo '{{}}' > {studio.ws}/series/x.json"}}, env)
+    assert out["hookSpecificOutput"]["permissionDecision"] == "deny"
     assert _hook({"tool_name": "Bash", "tool_input": "garbage"}) is None  # fails open
 
 

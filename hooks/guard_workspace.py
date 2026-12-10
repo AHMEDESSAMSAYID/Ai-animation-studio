@@ -13,7 +13,8 @@ import re
 import sys
 
 MARKER = "studio-workspace.json"
-DESTRUCTIVE = re.compile(r"(^|[\s;&|])(rm|mv|cp|chmod|chown|truncate|tee|dd|sed\s+-i|perl\s+-i|python3?\s+-c)\b|>{1,2}")
+DESTRUCTIVE = re.compile(r"(^|[\s;&|(])(rm|mv|cp|rsync|chmod|chown|truncate|tee|dd|unzip|sed\s+-i|perl\s+-i|python3?\s+-c)\b")
+REDIRECT = re.compile(r"(?<![0-9&])>{1,2}\s*['\"]?([^\s'\";|&]+)")
 
 
 def find_ws(p: pathlib.Path):
@@ -67,7 +68,8 @@ def main() -> None:
         if "studio.py" in cmd:
             return
         for ws in known_workspaces():
-            if ws in cmd and DESTRUCTIVE.search(cmd):
+            redirects_into_ws = any(t.startswith(ws) for t in REDIRECT.findall(cmd))
+            if redirects_into_ws or (ws in cmd and DESTRUCTIVE.search(cmd)):
                 deny(f"This command would modify files in the studio workspace {ws} outside the studio engine. "
                      "Use scripts/studio.py commands instead (backups: 'backup create').")
 
