@@ -1,6 +1,20 @@
 ---
 name: cost-management
-description: Cost Management module for the animation studio. Follow master orchestrator and approval policy.
+description: "Cost Management: generation ledger, monthly/episode/shot budgets per usage unit, remaining budget, unknown-cost handling and spend authorisation."
 ---
-# Cost Management
-Read persisted state and approved upstream records. Required inputs: budget,actual provider usage,attempt IDs,units. Ask only for missing information. Outputs: ledger,remaining budget,variance. Present a draft, evidence and missing fields. Request explicit approval; never fabricate results or bypass gates. If rejected, diagnose and revise only affected elements. Read references/identity-lock.md for character work. Paid tool execution is disabled until a verified adapter and authorization gate exist. This skill is an instruction contract, not an implemented integration.
+# إدارة التكاليف — Cost Management
+
+- `cost report [--month YYYY-MM]` (with `--episode` for episode budgets). Present per provider and unit; never add
+  different units together; show unknown usage as "غير معروف" — not zero — and say remaining budget is an upper bound
+  when unknown costs exist.
+- Every attempt (including blocked ones) is recorded: provider, model, episode/scene/shot, attempt ID, estimate,
+  actual, unit, result, failure reason, approval status.
+- Authorisation is given only by the named spend authorisers in the configuration, explicitly, per attempt.
+- Budgets come from the approved configuration (budget section). Changing them is a configuration amendment.
+
+## Common rules
+Engine: `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/studio.py"` — exact commands in `${CLAUDE_PLUGIN_ROOT}/references/engine-cli.md`. Always run `next` or the relevant `status`
+first; the engine's state is the only source of truth (never conversation memory). Speak Arabic with the employee;
+write generation prompts in English. Never edit workspace files directly, never fabricate approvals, files, tool calls,
+costs or test results, and never pass a non-human `--actor` to approve. If the engine refuses, explain the reason in
+plain Arabic and offer the valid next step.

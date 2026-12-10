@@ -1,13 +1,14 @@
 {
   "name": "ma-ocean-studio",
-  "owner": {
-    "name": "MA Ocean"
-  },
+  "owner": {"name": "MA Ocean"},
+  "description": "Private MA Ocean production plugins",
   "plugins": [
     {
       "name": "ma-ocean-animation-studio",
       "source": "./",
-      "description": "Animation production workflow"
+      "description": "Arabic-first AI-guided animation production workflow",
+      "version": "1.0.0-rc.1",
+      "category": "productivity"
     }
   ]
 }

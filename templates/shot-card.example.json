@@ -1,0 +1,61 @@
+{
+  "id": "SH010",
+  "episode_id": "EP01",
+  "scene_id": "SC01",
+  "order": 1,
+  "duration_seconds": 4,
+  "characters": [
+    {
+      "id": "CHARACTER_ID",
+      "ref": "CHARACTER_ID/master@v1",
+      "position": "frame left",
+      "expression": "curious"
+    }
+  ],
+  "environment": {
+    "id": "ENVIRONMENT_ID",
+    "ref": "ENVIRONMENT_ID/master@v1",
+    "area": "near the window"
+  },
+  "props": [
+    {
+      "id": "PROP_ID",
+      "ref": "PROP_ID/master@v1",
+      "state": "closed"
+    }
+  ],
+  "camera": {
+    "framing": "medium",
+    "angle": "eye level",
+    "movement": "static"
+  },
+  "screen_direction": "moving left to right",
+  "eyeline": "looking frame right at eye level",
+  "lighting": "soft morning light from the window",
+  "initial_state": "describe the first frame",
+  "action": "one clear action",
+  "action_beats": [
+    "one clear action"
+  ],
+  "final_state": "describe the last frame",
+  "dialogue": [
+    {
+      "line_id": "L001",
+      "character_id": "CHARACTER_ID",
+      "text": "line text"
+    }
+  ],
+  "audio_cues": [
+    "soft ambience"
+  ],
+  "transition": {
+    "in": "cut",
+    "out": "cut"
+  },
+  "continuity": {
+    "from_previous": "",
+    "to_next": "",
+    "notes": ""
+  },
+  "keyframe_mode": "start_only"
+}

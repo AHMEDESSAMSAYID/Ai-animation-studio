@@ -1,0 +1,12 @@
+{
+  "_comment": "Template for `asset profile --file` (environment).",
+  "spatial_layout": "",
+  "entrances_exits": [],
+  "landmarks": [],
+  "lighting_conditions": "",
+  "scale_anchors": [
+    "LANDMARK = N anchor units"
+  ],
+  "time_of_day_variants": [],
+  "sound_ambience": ""
+}

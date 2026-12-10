@@ -1,0 +1,17 @@
+{
+  "description": "Protect studio workspace state: production data may only change through the studio engine.",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Write|Edit|MultiEdit|NotebookEdit|Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/guard_workspace.py\"",
+            "timeout": 20
+          }
+        ]
+      }
+    ]
+  }
+}

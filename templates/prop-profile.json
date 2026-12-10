@@ -1,0 +1,9 @@
+{
+  "_comment": "Template for `asset profile --file` (prop). Dimensions in anchor-character units (anchor = 100).",
+  "dimensions": "",
+  "materials": [],
+  "colors": [],
+  "interaction_rules": "",
+  "owner_id": "",
+  "state_variants": []
+}

@@ -1,6 +1,23 @@
 ---
 name: video-production
-description: Video Production module for the animation studio. Follow master orchestrator and approval policy.
+description: "Video Production: per-shot clips with Dreamina (or the verified video tool) from approved keyframes and Shot Cards, with authorised attempts, diagnosis before retry and per-shot approval."
 ---
-# Video Production
-Read persisted state and approved upstream records. Required inputs: approved keyframes,shot card,motion rules,budget authorization. Ask only for missing information. Outputs: clips,attempt logs,QC evidence. Present a draft, evidence and missing fields. Request explicit approval; never fabricate results or bypass gates. If rejected, diagnose and revise only affected elements. Read references/identity-lock.md for character work. Paid tool execution is disabled until a verified adapter and authorization gate exist. This skill is an instruction contract, not an implemented integration.
+# إنتاج الفيديو — Video Production
+
+- A clip may only be generated for a shot whose keyframe is approved (engine-enforced).
+- Prompt: `shot prompt --shot ID --kind video` (start frame first in references; action beats; camera; end state;
+  duration). Keep one main action; do not overload. Use start/end-frame or multi-reference modes only if the
+  capability record verifies them.
+- Duration/resolution/model must be values recorded in the capability registry; do not invent model names.
+- Attempt flow identical to image-production (request → authorise → prepare → result).
+- Technical QC (FFprobe): readable stream, duration ≥ shot duration − tolerance (longer clips are trimmed in edit),
+  aspect. Then AI assessment of motion, identity, continuity; human approval per shot.
+- When all active shots are approved: `episode submit --stage video` (no file) and request stage approval.
+- To redo one shot: `shot revise --shot ID --kind video --reason R` — other shots are untouched.
+
+## Common rules
+Engine: `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/studio.py"` — exact commands in `${CLAUDE_PLUGIN_ROOT}/references/engine-cli.md`. Always run `next` or the relevant `status`
+first; the engine's state is the only source of truth (never conversation memory). Speak Arabic with the employee;
+write generation prompts in English. Never edit workspace files directly, never fabricate approvals, files, tool calls,
+costs or test results, and never pass a non-human `--actor` to approve. If the engine refuses, explain the reason in
+plain Arabic and offer the valid next step.

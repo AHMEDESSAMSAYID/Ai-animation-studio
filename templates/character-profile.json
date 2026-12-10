@@ -1,0 +1,27 @@
+{
+  "_comment": "Template for `asset profile --file`. Replace every value; remove keys you cannot fill yet. Fields listed as identity_fields in config/asset-requirements.json become locked after master approval.",
+  "role": "",
+  "age": "",
+  "family": [],
+  "relationships": [
+    {
+      "with": "CHARACTER_ID",
+      "relation": ""
+    }
+  ],
+  "personality": "",
+  "behavior": "",
+  "facial_features": "",
+  "body_proportions": "",
+  "clothing": "",
+  "accessories": [],
+  "primary_colors": [
+    "#000000"
+  ],
+  "secondary_colors": [],
+  "materials": [],
+  "silhouette_extensions": [],
+  "motion_characteristics": "",
+  "voice_profile_id": "",
+  "immutable_identity_attributes": []
+}

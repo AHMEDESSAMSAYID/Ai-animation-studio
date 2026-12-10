@@ -1,9 +1,15 @@
 # Operating policy
-- Approved character, environment and prop references are immutable versions; changes require review of affected shots.
-- Each shot has a stable ID, duration, camera, action, start/end state, reference IDs, continuity and audio cues.
-- Verify actual media, not just file names. Review identity, palette, anatomy, motion, framing, continuity, audio, educational suitability and child safety.
-- Diagnose failures before retrying. Proposed retry limit: 3; confirm during setup. Record actual costs, units, tool, model, attempt and outcome; unknown costs stay unknown.
-- No paid generation until budget and explicit authorization are recorded and integration tested. v0.1 has no generation adapter.
-- CapCut Desktop is the editing target; FFmpeg is optional for previews. No automatic CapCut project creation assumed.
-- One writer per workspace in v0.1; do not use concurrent sync-folder edits. Keep secrets and media out of Git.
-- Never fabricate approvals, file existence, tool capabilities or test results. Human approval is a procedural gate, not authentication.
+
+- The studio engine's stored state is the source of truth; conversation memory is not.
+- Approved character, environment and prop references are immutable versions; changes create new versions and require
+  review of dependent shots. Episodes pin versions.
+- Every stage and every shot output needs explicit human approval by a named approver. AI assessments are evidence,
+  never approval. Silence is never approval.
+- Verify media programmatically (existence, format, integrity, dimensions, duration) and visually (human).
+- Diagnose failures before retrying; retry limit from configuration (proposed 3); then escalate, simplify or split.
+- No paid generation without: verified capability (or manual handoff), approved inputs, budget headroom in the same
+  unit, explicit authorisation by a named spend authoriser, and an attempt record. Unknown cost stays unknown.
+- CapCut Desktop: manual handoff via edit manifest; no automation is assumed.
+- Shared workspace with locking; no simultaneous editing in sync folders that create conflict copies.
+- Never fabricate approvals, file existence, tool capabilities, generation results, costs or test results.
+- Secrets and large media never go into Git.

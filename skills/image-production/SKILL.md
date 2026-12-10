@@ -1,6 +1,33 @@
 ---
 name: image-production
-description: Image Production module for the animation studio. Follow master orchestrator and approval policy.
+description: "Image Production: generate or import reference images and per-shot keyframes from approved inputs with Nano Banana (or the verified image tool), through budget-authorised attempts or manual handoff; never regenerate approved images."
 ---
-# Image Production
-Read persisted state and approved upstream records. Required inputs: approved shot card,reference IDs,tool capabilities,budget authorization. Ask only for missing information. Outputs: keyframes,prompt,QC evidence. Present a draft, evidence and missing fields. Request explicit approval; never fabricate results or bypass gates. If rejected, diagnose and revise only affected elements. Read references/identity-lock.md for character work. Paid tool execution is disabled until a verified adapter and authorization gate exist. This skill is an instruction contract, not an implemented integration.
+# إنتاج الصور — Image Production
+
+Read `${CLAUDE_PLUGIN_ROOT}/knowledge/prompting.md`.
+
+## Before any generation
+1. Inputs approved: master (for derivatives), approved shot list (for keyframes). `asset missing` / `shot list`.
+2. Capability recorded (and verified for connector mode): `capability show`.
+3. Prompt: for keyframes use `shot prompt --shot ID --kind keyframe` (deterministic, from the approved Shot Card);
+   refine wording only, never add content that is not in the card. For references, describe the view/expression/pose
+   and attach the approved master (+ relevant views) as references.
+4. `attempt request` with provider, model, unit and estimate (or no estimate = unknown). Show the gate result.
+5. Ask the named spend authoriser for explicit authorisation → `attempt authorize`. Unknown cost requires explicit
+   acceptance (`--accept-unknown-cost`).
+6. `attempt prepare`: connector plan (call exactly the verified tool) or manual handoff folder (Arabic instructions).
+
+## After generation
+- `attempt result` with the downloaded file, actual usage as shown by the provider (omit if unknown — never guess 0),
+  or the failure reason and category.
+- Review: technical QC is automatic; add `asset assess` / `shot assess` (actor `ai:claude`) against identity, scale,
+  colour, anatomy, clothing. Present side by side with the reference; human approves or rejects with reasons.
+- Failure: diagnose (`qc advice --category …`), record diagnosis + one targeted change in the next request. After the
+  retry limit: escalate, simplify, or split the shot — no blind retries.
+
+## Common rules
+Engine: `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/studio.py"` — exact commands in `${CLAUDE_PLUGIN_ROOT}/references/engine-cli.md`. Always run `next` or the relevant `status`
+first; the engine's state is the only source of truth (never conversation memory). Speak Arabic with the employee;
+write generation prompts in English. Never edit workspace files directly, never fabricate approvals, files, tool calls,
+costs or test results, and never pass a non-human `--actor` to approve. If the engine refuses, explain the reason in
+plain Arabic and offer the valid next step.
