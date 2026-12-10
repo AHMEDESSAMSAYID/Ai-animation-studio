@@ -1,0 +1,2 @@
+# Character Identity Lock
+Preserve the approved source silhouette, face, palette, clothing, logos, accessories, leaf arrangement and relative proportions. No automatic redesign. Cosmetic cleanup is a separate proposal. Compare candidate against exact source; reject identity drift. Original files remain immutable. Record explicit approval and version before promotion. Images and character design decisions are deferred until kickoff.

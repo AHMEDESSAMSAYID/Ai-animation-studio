@@ -1,0 +1,98 @@
+[
+  {
+    "order": 1,
+    "id": "identity",
+    "status": "pending",
+    "collect": "Ask only missing inputs; propose defaults separately",
+    "approval": "explicit",
+    "output": "identity.json"
+  },
+  {
+    "order": 2,
+    "id": "audience_education",
+    "status": "pending",
+    "collect": "Ask only missing inputs; propose defaults separately",
+    "approval": "explicit",
+    "output": "audience_education.json"
+  },
+  {
+    "order": 3,
+    "id": "visual_direction",
+    "status": "pending",
+    "collect": "Ask only missing inputs; propose defaults separately",
+    "approval": "explicit",
+    "output": "visual_direction.json"
+  },
+  {
+    "order": 4,
+    "id": "characters",
+    "status": "pending",
+    "collect": "Ask only missing inputs; propose defaults separately",
+    "approval": "explicit",
+    "output": "characters.json"
+  },
+  {
+    "order": 5,
+    "id": "environments",
+    "status": "pending",
+    "collect": "Ask only missing inputs; propose defaults separately",
+    "approval": "explicit",
+    "output": "environments.json"
+  },
+  {
+    "order": 6,
+    "id": "props",
+    "status": "pending",
+    "collect": "Ask only missing inputs; propose defaults separately",
+    "approval": "explicit",
+    "output": "props.json"
+  },
+  {
+    "order": 7,
+    "id": "voices",
+    "status": "pending",
+    "collect": "Ask only missing inputs; propose defaults separately",
+    "approval": "explicit",
+    "output": "voices.json"
+  },
+  {
+    "order": 8,
+    "id": "cinematography",
+    "status": "pending",
+    "collect": "Ask only missing inputs; propose defaults separately",
+    "approval": "explicit",
+    "output": "cinematography.json"
+  },
+  {
+    "order": 9,
+    "id": "animation",
+    "status": "pending",
+    "collect": "Ask only missing inputs; propose defaults separately",
+    "approval": "explicit",
+    "output": "animation.json"
+  },
+  {
+    "order": 10,
+    "id": "quality",
+    "status": "pending",
+    "collect": "Ask only missing inputs; propose defaults separately",
+    "approval": "explicit",
+    "output": "quality.json"
+  },
+  {
+    "order": 11,
+    "id": "budget",
+    "status": "pending",
+    "collect": "Ask only missing inputs; propose defaults separately",
+    "approval": "explicit",
+    "output": "budget.json"
+  },
+  {
+    "order": 12,
+    "id": "integration_test",
+    "status": "pending",
+    "collect": "Ask only missing inputs; propose defaults separately",
+    "approval": "explicit",
+    "output": "integration_test.json"
+  }
+]

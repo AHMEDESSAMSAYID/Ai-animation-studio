@@ -1,0 +1,2 @@
+# Studio architecture v0.2 draft
+The twelve modules are defined in architecture/modules.json. They are design contracts, not fully implemented runtime services. The v0.1 CLI remains the executable baseline. Series data is collected during kickoff; no fictional series values are prefilled. Images are deferred. Use the orchestrator for all approvals. Separate immutable assets, working data and exports. Git stores code and small metadata; media storage is selected during kickoff. Single writer until transactional shared storage exists.
