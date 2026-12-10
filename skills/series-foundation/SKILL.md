@@ -1,6 +1,5 @@
 ---
 name: series-foundation
-description: Series Foundation module for the animation studio. Follow master orchestrator and approval policy.
+description: First-run setup wizard for a new animation series.
 ---
-# Series Foundation
-Read persisted state and approved upstream records. Required inputs: identity,audience,educational objectives,art direction,characters,environments,props,voices,cinematography,animation,quality,budget,tool capabilities. Ask only for missing information. Outputs: series configuration; approved version. Present a draft, evidence and missing fields. Request explicit approval; never fabricate results or bypass gates. If rejected, diagnose and revise only affected elements. Read references/identity-lock.md for character work. Paid tool execution is disabled until a verified adapter and authorization gate exist. This skill is an instruction contract, not an implemented integration.
+Read setup/questions.json, knowledge/visual-standards.md and integrations/contract.json. Check existing state first. If setup approved, skip it; if draft, resume missing items. Ask one manageable group at a time, inspect supplied files, distinguish confirmed facts from proposed defaults. Save draft through orchestrator; current CLI supports only aggregate setup submission, so granular persistence requires implementation. Do not invent values or claim connector access. Review all 12 outputs before final setup approval. Never request series-specific information during plugin development.

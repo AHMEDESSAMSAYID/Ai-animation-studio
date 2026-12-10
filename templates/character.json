@@ -1,0 +1,31 @@
+{
+  "id": null,
+  "version": null,
+  "status": "draft",
+  "name": null,
+  "age": null,
+  "relationships": [],
+  "personality": null,
+  "identity_lock": [],
+  "source_assets": [],
+  "approved_master": null,
+  "scale": {
+    "anchor_id": null,
+    "relative_height": null,
+    "total_silhouette_height": null,
+    "eye_level": null,
+    "head_body_ratio": null
+  },
+  "palette": [],
+  "materials": [],
+  "outfits": [],
+  "accessories": [],
+  "turnaround": [],
+  "expressions": [],
+  "poses": [],
+  "detail_views": [],
+  "visemes": [],
+  "voice_id": null,
+  "motion_rules": [],
+  "approval": null
+}

@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "id",
+    "scene_id",
+    "duration_seconds",
+    "reference_versions",
+    "camera",
+    "start_state",
+    "action",
+    "end_state",
+    "continuity",
+    "audio_cues"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]+$"
+    },
+    "scene_id": {
+      "type": "string"
+    },
+    "duration_seconds": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "reference_versions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1
+    },
+    "camera": {
+      "type": "object",
+      "required": [
+        "framing",
+        "angle",
+        "movement"
+      ],
+      "properties": {
+        "framing": {
+          "type": "string"
+        },
+        "angle": {
+          "type": "string"
+        },
+        "movement": {
+          "type": "string"
+        }
+      }
+    },
+    "start_state": {
+      "type": "string"
+    },
+    "action": {
+      "type": "string"
+    },
+    "end_state": {
+      "type": "string"
+    },
+    "continuity": {
+      "type": "string"
+    },
+    "audio_cues": {
+      "type": "array"
+    }
+  }
+}

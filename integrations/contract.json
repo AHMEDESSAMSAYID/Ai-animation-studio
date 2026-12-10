@@ -1,0 +1,41 @@
+{
+  "status": "unverified",
+  "providers": {
+    "nano_banana": [
+      "discover actual connected tool",
+      "reference input support",
+      "output path",
+      "resolution",
+      "usage unit"
+    ],
+    "dreamina": [
+      "discover actual connected tool",
+      "model names",
+      "duration limits",
+      "start/end/multi-reference support",
+      "usage unit"
+    ],
+    "capcut": [
+      "manual handoff",
+      "verify import formats"
+    ],
+    "ffmpeg": [
+      "version check",
+      "ffprobe",
+      "preview"
+    ],
+    "storage": [
+      "shared path",
+      "read/write test",
+      "locking"
+    ]
+  },
+  "paid_gate": [
+    "verified capability",
+    "approved input versions",
+    "approved budget and unit",
+    "explicit authorization",
+    "attempt log"
+  ],
+  "fallback": "manual handoff; never pretend a tool was called"
+}

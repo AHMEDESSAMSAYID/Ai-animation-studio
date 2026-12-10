@@ -1,6 +1,5 @@
 ---
 name: asset-management
-description: Asset Management module for the animation studio. Follow master orchestrator and approval policy.
+description: Build and maintain approved character, environment and prop libraries.
 ---
-# Asset Management
-Read persisted state and approved upstream records. Required inputs: source files,asset type,identity constraints,reference views,scale,rights. Ask only for missing information. Outputs: versioned asset registry and relationship map. Present a draft, evidence and missing fields. Request explicit approval; never fabricate results or bypass gates. If rejected, diagnose and revise only affected elements. Read references/identity-lock.md for character work. Paid tool execution is disabled until a verified adapter and authorization gate exist. This skill is an instruction contract, not an implemented integration.
+Read knowledge/visual-standards.md, references/identity-lock.md and templates/character.json. Inventory exact source files and hash them. Extract visible facts, label inference, ask only missing decisions. Never generate before master plan and budget approval; current runtime does not implement paid execution. Preserve identity. Approve master first, then missing individual views, expressions, poses, details and scale chart. Assemble sheets from approved images. Register versions and QC evidence. Keep originals immutable. Report missing outputs explicitly. Use shared workspace only after access and concurrency checks.
