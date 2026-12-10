@@ -1,0 +1,30 @@
+# Release notes
+
+## 1.0.0-rc.1 — 2026-12-10
+Release candidate. **Not production-ready** until the pilot in docs/acceptance.md passes.
+
+### Added
+- Deterministic engine `lib/studio_engine` (Python stdlib) with JSON CLI `scripts/studio.py`.
+- Master Orchestrator `next` command and `studio` Skill: state → phase → Skill → missing information → next actions.
+- Initial Setup Wizard: 12 sections, 68 classified fields, incremental persistence, resume without re-asking,
+  section approvals with dependencies and cross-checks, amendments, immutable hash-checked configuration versions.
+- Asset management for characters, environments and props: immutable hashed sources, versioned slots, technical QC,
+  master-first rule, identity lock with identity versions, waivers, verification, contact sheets.
+- Scale registry and programmatic scale chart (uniform scaling, common ground line, anatomical vs silhouette height),
+  proportion registry, colour bible (estimated swatches), material and lighting guides.
+- 14-stage episode workflow with schemas, cross-validation, media ingestion, exact-version human approval, rejection,
+  revision with downstream invalidation, carry-forward, stage claims.
+- Shot Cards, shot registration with content hashes (unchanged shots keep approvals), per-shot keyframe/video outputs,
+  deterministic English prompts, shot splitting.
+- Generation attempts, cost ledger, budgets per unit and scope, unknown-cost handling, retry limit with diagnosis,
+  named spend authorisation; manual handoff and verified-connector adapters; mock adapter for tests.
+- QC gate catalogue, video/audio technical checks, defect log, retry advice.
+- CapCut Desktop handoff (edit manifest, CSV, SRT, numbered media, Arabic instructions, FFmpeg rough preview).
+- Workspace locking, revision conflicts, sync-conflict detection, roles, audit log, backup/verify/restore.
+- PreToolUse guard hook blocking direct edits to workspace data.
+- 19 Skills, 3 advisory agents, knowledge files, templates, Arabic installation and operating guides, technical
+  documentation, known limitations, acceptance matrix, package builder.
+- 78 automated tests.
+
+### Removed
+- Duplicated stage Skills, specification-only architecture files and the v0.1 CLI.
