@@ -1,0 +1,5 @@
+{"type": "object", "required": ["tracks", "total_dialogue_seconds"],
+ "properties": {"tracks": {"type": "array", "items": {"type": "object", "required": ["line_id", "file", "duration_seconds"], "properties": {
+   "line_id": {"$ref": "common.schema.json#/$defs/id"}, "file": {"$ref": "common.schema.json#/$defs/file"}, "duration_seconds": {"$ref": "common.schema.json#/$defs/seconds"},
+   "kind": {"enum": ["scratch", "final"]}, "voice_tool": {"type": "string"}}}},
+  "total_dialogue_seconds": {"type": "number", "minimum": 0}, "notes": {"type": "string"}}}

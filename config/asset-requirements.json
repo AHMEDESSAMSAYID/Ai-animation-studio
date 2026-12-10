@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "character": {
+    "profile_required": ["role", "age", "relationships", "personality", "facial_features", "body_proportions", "clothing", "accessories", "primary_colors", "secondary_colors", "materials", "motion_characteristics", "immutable_identity_attributes"],
+    "profile_optional": ["family", "behavior", "voice_profile_id", "silhouette_extensions", "notes"],
+    "identity_fields": ["facial_features", "body_proportions", "clothing", "accessories", "primary_colors", "secondary_colors", "immutable_identity_attributes", "silhouette_extensions"],
+    "reference_sets": {
+      "standard": ["master", "view.front", "view.back", "view.left", "view.right", "view.front_3q", "view.rear_3q", "expr.neutral", "expr.happy", "expr.sad", "expr.angry", "expr.surprised", "expr.worried", "expr.thinking", "expr.laughing", "pose.standing", "pose.walking", "pose.running", "pose.sitting", "pose.jumping", "pose.pointing", "detail.clothing", "detail.accessories"],
+      "reduced": ["master", "view.front", "view.back", "view.left", "view.front_3q", "expr.neutral", "expr.happy", "expr.sad", "expr.surprised", "pose.standing", "pose.walking", "detail.clothing"]
+    },
+    "optional_slots": ["viseme.rest", "viseme.a", "viseme.e", "viseme.i", "viseme.o", "viseme.u", "viseme.m_b_p", "viseme.f_v", "viseme.l", "viseme.closed_smile"]
+  },
+  "environment": {
+    "profile_required": ["spatial_layout", "entrances_exits", "landmarks", "lighting_conditions", "scale_anchors"],
+    "profile_optional": ["time_of_day_variants", "sound_ambience", "notes"],
+    "identity_fields": ["spatial_layout", "entrances_exits", "landmarks"],
+    "reference_sets": {
+      "standard": ["master", "plan.floor", "camera.reverse", "camera.alternate", "scale.anchor", "lighting.default"],
+      "reduced": ["master", "plan.floor", "camera.reverse"]
+    },
+    "optional_slots": ["lighting.day", "lighting.evening", "lighting.night"]
+  },
+  "prop": {
+    "profile_required": ["dimensions", "materials", "colors", "interaction_rules"],
+    "profile_optional": ["owner_id", "state_variants", "notes"],
+    "identity_fields": ["dimensions", "materials", "colors"],
+    "reference_sets": {
+      "standard": ["master", "view.front", "view.side", "view.back"],
+      "reduced": ["master", "view.front"]
+    },
+    "optional_slots": ["state.default", "state.alternate"]
+  },
+  "labels_ar": {
+    "master": "المرجع الرئيسي", "view.front": "أمامي", "view.back": "خلفي", "view.left": "جانبي يسار", "view.right": "جانبي يمين",
+    "view.front_3q": "ثلاثة أرباع أمامي", "view.rear_3q": "ثلاثة أرباع خلفي", "view.side": "جانبي",
+    "expr.neutral": "محايد", "expr.happy": "سعيد", "expr.sad": "حزين", "expr.angry": "غاضب", "expr.surprised": "متفاجئ",
+    "expr.worried": "قلق", "expr.thinking": "يفكر", "expr.laughing": "يضحك",
+    "pose.standing": "وقوف", "pose.walking": "مشي", "pose.running": "جري", "pose.sitting": "جلوس", "pose.jumping": "قفز", "pose.pointing": "إشارة",
+    "detail.clothing": "تفاصيل الملابس", "detail.accessories": "تفاصيل الإكسسوارات",
+    "plan.floor": "مخطط الأرضية", "camera.reverse": "زاوية عكسية", "camera.alternate": "زاوية بديلة", "scale.anchor": "مرجع المقياس", "lighting.default": "الإضاءة الافتراضية"
+  }
+}

@@ -1,0 +1,3 @@
+{"type": "object", "required": ["edit_manifest", "audio_mix", "draft_file"],
+ "properties": {"edit_manifest": {"$ref": "common.schema.json#/$defs/file"}, "audio_mix": {"$ref": "common.schema.json#/$defs/file"},
+  "draft_file": {"$ref": "common.schema.json#/$defs/file"}, "notes": {"type": "string"}}}

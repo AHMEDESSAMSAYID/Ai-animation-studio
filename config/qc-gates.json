@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "note": "technical = deterministic engine check; ai_assessment = Claude visual/contextual review (advisory, recorded with evidence); human = named approver decision. An AI assessment never counts as approval.",
+  "gates": [
+    {"id": "character_identity", "label_ar": "هوية الشخصية", "applies_to": ["asset", "keyframe", "video", "final"], "methods": ["ai_assessment", "human"], "final": true},
+    {"id": "relative_scale", "label_ar": "المقياس النسبي", "applies_to": ["asset", "keyframe", "final"], "methods": ["technical", "ai_assessment", "human"], "final": true},
+    {"id": "color_consistency", "label_ar": "ثبات الألوان", "applies_to": ["asset", "keyframe", "video", "final"], "methods": ["technical", "ai_assessment", "human"], "final": true},
+    {"id": "anatomy", "label_ar": "التشريح", "applies_to": ["asset", "keyframe", "video"], "methods": ["ai_assessment", "human"], "final": true},
+    {"id": "clothing_accessories", "label_ar": "الملابس والإكسسوارات", "applies_to": ["asset", "keyframe", "video"], "methods": ["ai_assessment", "human"], "final": true},
+    {"id": "environment_continuity", "label_ar": "استمرارية البيئة", "applies_to": ["keyframe", "video", "final"], "methods": ["ai_assessment", "human"], "final": true},
+    {"id": "camera_continuity", "label_ar": "استمرارية الكاميرا", "applies_to": ["keyframe", "video", "final"], "methods": ["ai_assessment", "human"], "final": true},
+    {"id": "motion_quality", "label_ar": "جودة الحركة", "applies_to": ["video", "final"], "methods": ["ai_assessment", "human"], "final": true},
+    {"id": "timing", "label_ar": "التوقيت", "applies_to": ["video", "final"], "methods": ["technical", "human"], "final": true},
+    {"id": "dialogue", "label_ar": "الحوار", "applies_to": ["final"], "methods": ["ai_assessment", "human"], "final": true},
+    {"id": "audio_quality", "label_ar": "جودة الصوت", "applies_to": ["final"], "methods": ["technical", "human"], "final": true},
+    {"id": "educational_objectives", "label_ar": "الأهداف التعليمية", "applies_to": ["final"], "methods": ["ai_assessment", "human"], "final": true},
+    {"id": "child_suitability", "label_ar": "ملاءمة المحتوى للأطفال", "applies_to": ["final"], "methods": ["ai_assessment", "human"], "final": true},
+    {"id": "technical_specs", "label_ar": "المواصفات التقنية", "applies_to": ["asset", "keyframe", "video", "final"], "methods": ["technical"], "final": true}
+  ]
+}

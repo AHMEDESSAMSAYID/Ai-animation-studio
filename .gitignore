@@ -3,3 +3,11 @@ __pycache__/
 workspace/
 *.mp4
 *.wav
+.pytest_cache/
+*.pyc
+*.mov
+*.png
+!docs/**/*.png
+*.webp
+*.zip
+dist/

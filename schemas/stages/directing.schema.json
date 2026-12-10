@@ -1,0 +1,6 @@
+{"type": "object", "required": ["scenes"],
+ "properties": {"scenes": {"type": "array", "minItems": 1, "items": {"type": "object", "required": ["scene_id", "approach", "blocking", "axis_of_action", "screen_direction", "lighting_mood"],
+  "properties": {"scene_id": {"$ref": "common.schema.json#/$defs/id"}, "approach": {"$ref": "common.schema.json#/$defs/text"},
+   "blocking": {"$ref": "common.schema.json#/$defs/text"}, "axis_of_action": {"$ref": "common.schema.json#/$defs/text"},
+   "screen_direction": {"$ref": "common.schema.json#/$defs/text"}, "lighting_mood": {"$ref": "common.schema.json#/$defs/text"},
+   "camera_notes": {"type": "string"}, "emotional_goal": {"type": "string"}}}}}}

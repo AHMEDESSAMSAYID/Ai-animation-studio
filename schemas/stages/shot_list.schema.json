@@ -1,0 +1,2 @@
+{"type": "object", "required": ["shots"],
+ "properties": {"shots": {"type": "array", "minItems": 1, "items": {"$ref": "shot-card.schema.json"}}}}

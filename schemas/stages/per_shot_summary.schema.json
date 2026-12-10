@@ -1,0 +1,2 @@
+{"type": "object", "required": ["shots"],
+ "properties": {"shots": {"type": "object", "additionalProperties": {"type": "object", "required": ["file", "sha256", "version"]}}}}

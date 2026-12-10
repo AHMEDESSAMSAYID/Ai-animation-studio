@@ -1,135 +1,314 @@
 {
-  "version": 1,
+  "version": 2,
   "stages": [
     {
-      "id": "setup",
-      "label": "تأسيس السلسلة",
-      "required": [
-        "identity",
-        "audience",
-        "educational_policy",
-        "visual_style",
-        "characters",
-        "environments",
-        "props",
-        "voices",
-        "directing",
-        "animation",
-        "quality",
-        "budget",
-        "tool_capabilities"
-      ],
-      "approval": true
-    },
-    {
       "id": "brief",
-      "label": "ملخص الحلقة",
-      "required": [
-        "objective",
-        "duration",
-        "premise"
+      "label_ar": "ملخص الحلقة",
+      "skill": "creative-production",
+      "inputs": [],
+      "prerequisites": [
+        "series_config_approved"
       ],
-      "approval": true
+      "output_schema": "stages/brief",
+      "per_shot": false,
+      "approval": "human_approver",
+      "processing_rules": [
+        "Use only approved series characters/environments",
+        "Tie the objective to an approved educational objective"
+      ],
+      "validation_rules": [
+        "characters and environments exist in the asset registry",
+        "duration within ±30% of series episode duration"
+      ],
+      "rejection": "Stage returns to 'rejected'; record defects; revise only the affected content and resubmit.",
+      "revision": "Revising an approved stage marks every downstream stage stale; per-shot work is invalidated only for shots whose card changed."
     },
     {
       "id": "story",
-      "label": "القصة",
-      "required": [
-        "story",
-        "learning_outcome"
+      "label_ar": "القصة",
+      "skill": "creative-production",
+      "inputs": [
+        "brief"
       ],
-      "approval": true
+      "prerequisites": [],
+      "output_schema": "stages/story",
+      "per_shot": false,
+      "approval": "human_approver",
+      "processing_rules": [
+        "Beats must serve the learning outcome",
+        "Age-appropriate conflict only"
+      ],
+      "validation_rules": [
+        "learning_outcome present",
+        "at least one beat"
+      ],
+      "rejection": "Stage returns to 'rejected'; record defects; revise only the affected content and resubmit.",
+      "revision": "Revising an approved stage marks every downstream stage stale; per-shot work is invalidated only for shots whose card changed."
     },
     {
       "id": "script",
-      "label": "السيناريو",
-      "required": [
-        "dialogue",
-        "scene_breakdown"
+      "label_ar": "السيناريو والحوار",
+      "skill": "creative-production",
+      "inputs": [
+        "story"
       ],
-      "approval": true
+      "prerequisites": [],
+      "output_schema": "stages/script",
+      "per_shot": false,
+      "approval": "human_approver",
+      "processing_rules": [
+        "Dialogue in the series working language and dialect",
+        "Every line has a speaker or narrator (null)"
+      ],
+      "validation_rules": [
+        "scene environments and speakers exist in registry",
+        "unique scene and line IDs"
+      ],
+      "rejection": "Stage returns to 'rejected'; record defects; revise only the affected content and resubmit.",
+      "revision": "Revising an approved stage marks every downstream stage stale; per-shot work is invalidated only for shots whose card changed."
     },
     {
-      "id": "voice",
-      "label": "الصوت الأولي",
-      "required": [
-        "voice_assets",
-        "timing"
+      "id": "scratch_voice",
+      "label_ar": "الصوت المبدئي والتوقيت",
+      "skill": "audio-production",
+      "inputs": [
+        "script"
       ],
-      "approval": true
+      "prerequisites": [],
+      "output_schema": "stages/scratch_voice",
+      "per_shot": false,
+      "approval": "human_approver",
+      "processing_rules": [
+        "Scratch reads establish timing before picture",
+        "Final voice may replace scratch later without changing line IDs"
+      ],
+      "validation_rules": [
+        "every script line has a track",
+        "audio files exist and are readable"
+      ],
+      "rejection": "Stage returns to 'rejected'; record defects; revise only the affected content and resubmit.",
+      "revision": "Revising an approved stage marks every downstream stage stale; per-shot work is invalidated only for shots whose card changed."
+    },
+    {
+      "id": "scene_breakdown",
+      "label_ar": "تفكيك المشاهد",
+      "skill": "directing",
+      "inputs": [
+        "script",
+        "scratch_voice"
+      ],
+      "prerequisites": [],
+      "output_schema": "stages/scene_breakdown",
+      "per_shot": false,
+      "approval": "human_approver",
+      "processing_rules": [
+        "One environment per scene",
+        "Continuity in/out recorded"
+      ],
+      "validation_rules": [
+        "scene IDs match the script",
+        "environments/props/characters registered"
+      ],
+      "rejection": "Stage returns to 'rejected'; record defects; revise only the affected content and resubmit.",
+      "revision": "Revising an approved stage marks every downstream stage stale; per-shot work is invalidated only for shots whose card changed."
     },
     {
       "id": "directing",
-      "label": "الإخراج",
-      "required": [
-        "shot_list",
-        "continuity_plan"
+      "label_ar": "الإخراج",
+      "skill": "directing",
+      "inputs": [
+        "scene_breakdown"
       ],
-      "approval": true
+      "prerequisites": [],
+      "output_schema": "stages/directing",
+      "per_shot": false,
+      "approval": "human_approver",
+      "processing_rules": [
+        "Define axis of action and screen direction per scene"
+      ],
+      "validation_rules": [
+        "every scene directed"
+      ],
+      "rejection": "Stage returns to 'rejected'; record defects; revise only the affected content and resubmit.",
+      "revision": "Revising an approved stage marks every downstream stage stale; per-shot work is invalidated only for shots whose card changed."
+    },
+    {
+      "id": "shot_list",
+      "label_ar": "قائمة اللقطات (بطاقات اللقطات)",
+      "skill": "directing",
+      "inputs": [
+        "directing"
+      ],
+      "prerequisites": [
+        "assets_for_shots_approved"
+      ],
+      "output_schema": "stages/shot_list",
+      "per_shot": false,
+      "approval": "human_approver",
+      "processing_rules": [
+        "Generate one Shot Card per shot",
+        "Split shots that exceed max duration or max actions"
+      ],
+      "validation_rules": [
+        "shot cards valid",
+        "all asset refs approved",
+        "duration and action limits",
+        "dialogue line IDs exist in script"
+      ],
+      "rejection": "Stage returns to 'rejected'; record defects; revise only the affected content and resubmit.",
+      "revision": "Revising an approved stage marks every downstream stage stale; per-shot work is invalidated only for shots whose card changed."
     },
     {
       "id": "storyboard",
-      "label": "الستوري بورد",
-      "required": [
-        "boards",
-        "reference_assets"
+      "label_ar": "الستوري بورد",
+      "skill": "previsualization",
+      "inputs": [
+        "shot_list"
       ],
-      "approval": true
+      "prerequisites": [],
+      "output_schema": "stages/storyboard",
+      "per_shot": false,
+      "approval": "human_approver",
+      "processing_rules": [
+        "One panel per shot"
+      ],
+      "validation_rules": [
+        "every shot has a panel",
+        "panel files exist and are valid images"
+      ],
+      "rejection": "Stage returns to 'rejected'; record defects; revise only the affected content and resubmit.",
+      "revision": "Revising an approved stage marks every downstream stage stale; per-shot work is invalidated only for shots whose card changed."
     },
     {
       "id": "animatic",
-      "label": "الأنيماتيك",
-      "required": [
-        "timeline",
-        "review_asset"
+      "label_ar": "الأنيماتيك",
+      "skill": "previsualization",
+      "inputs": [
+        "storyboard",
+        "scratch_voice"
       ],
-      "approval": true
+      "prerequisites": [],
+      "output_schema": "stages/animatic",
+      "per_shot": false,
+      "approval": "human_approver",
+      "processing_rules": [
+        "Timed to scratch voice"
+      ],
+      "validation_rules": [
+        "file exists",
+        "timings cover every shot without overlap"
+      ],
+      "rejection": "Stage returns to 'rejected'; record defects; revise only the affected content and resubmit.",
+      "revision": "Revising an approved stage marks every downstream stage stale; per-shot work is invalidated only for shots whose card changed."
     },
     {
       "id": "keyframes",
-      "label": "الصور المرجعية",
-      "required": [
-        "shot_cards",
-        "approved_reference_assets"
+      "label_ar": "الإطارات المرجعية",
+      "skill": "image-production",
+      "inputs": [
+        "animatic"
       ],
-      "approval": true
+      "prerequisites": [
+        "shots_registered"
+      ],
+      "output_schema": "stages/per_shot_summary",
+      "per_shot": true,
+      "approval": "human_approver",
+      "processing_rules": [
+        "Per-shot keyframes from approved Shot Cards and approved references",
+        "Approve keyframes before any video generation"
+      ],
+      "validation_rules": [
+        "every active shot has an approved keyframe"
+      ],
+      "rejection": "Stage returns to 'rejected'; record defects; revise only the affected content and resubmit.",
+      "revision": "Revising an approved stage marks every downstream stage stale; per-shot work is invalidated only for shots whose card changed."
     },
     {
       "id": "video",
-      "label": "التحريك",
-      "required": [
-        "approved_shot_assets",
-        "generation_log"
+      "label_ar": "توليد الفيديو",
+      "skill": "video-production",
+      "inputs": [
+        "keyframes"
       ],
-      "approval": true
+      "prerequisites": [
+        "shots_registered"
+      ],
+      "output_schema": "stages/per_shot_summary",
+      "per_shot": true,
+      "approval": "human_approver",
+      "processing_rules": [
+        "Per-shot clips from approved keyframes",
+        "Diagnose before retry; retry limit from series config"
+      ],
+      "validation_rules": [
+        "every active shot has an approved clip"
+      ],
+      "rejection": "Stage returns to 'rejected'; record defects; revise only the affected content and resubmit.",
+      "revision": "Revising an approved stage marks every downstream stage stale; per-shot work is invalidated only for shots whose card changed."
     },
     {
       "id": "post",
-      "label": "المونتاج",
-      "required": [
-        "edit_manifest",
-        "audio_mix",
-        "draft_asset"
+      "label_ar": "المونتاج وما بعد الإنتاج",
+      "skill": "post-production",
+      "inputs": [
+        "video",
+        "scratch_voice"
       ],
-      "approval": true
+      "prerequisites": [],
+      "output_schema": "stages/post",
+      "per_shot": false,
+      "approval": "human_approver",
+      "processing_rules": [
+        "Build ordered edit manifest; CapCut manual handoff unless an integration is verified"
+      ],
+      "validation_rules": [
+        "manifest, mix and draft files exist"
+      ],
+      "rejection": "Stage returns to 'rejected'; record defects; revise only the affected content and resubmit.",
+      "revision": "Revising an approved stage marks every downstream stage stale; per-shot work is invalidated only for shots whose card changed."
     },
     {
-      "id": "qc",
-      "label": "الجودة النهائية",
-      "required": [
-        "review_report",
-        "final_asset"
+      "id": "final_qc",
+      "label_ar": "فحص الجودة النهائي",
+      "skill": "quality-control",
+      "inputs": [
+        "post"
       ],
-      "approval": true
+      "prerequisites": [],
+      "output_schema": "stages/final_qc",
+      "per_shot": false,
+      "approval": "human_approver",
+      "processing_rules": [
+        "Run every final QC gate; technical checks are separate from AI assessment and human approval"
+      ],
+      "validation_rules": [
+        "all mandatory gates recorded",
+        "no failing gate"
+      ],
+      "rejection": "Stage returns to 'rejected'; record defects; revise only the affected content and resubmit.",
+      "revision": "Revising an approved stage marks every downstream stage stale; per-shot work is invalidated only for shots whose card changed."
     },
     {
       "id": "export",
-      "label": "التصدير",
-      "required": [
-        "export_asset",
-        "delivery_check"
+      "label_ar": "التصدير والتسليم",
+      "skill": "post-production",
+      "inputs": [
+        "final_qc"
       ],
-      "approval": true
+      "prerequisites": [],
+      "output_schema": "stages/export",
+      "per_shot": false,
+      "approval": "human_approver",
+      "processing_rules": [
+        "Verify export against cinematography spec"
+      ],
+      "validation_rules": [
+        "file matches resolution/frame rate",
+        "duration within tolerance"
+      ],
+      "rejection": "Stage returns to 'rejected'; record defects; revise only the affected content and resubmit.",
+      "revision": "Revising an approved stage marks every downstream stage stale; per-shot work is invalidated only for shots whose card changed."
     }
   ]
 }

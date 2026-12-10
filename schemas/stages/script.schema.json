@@ -1,0 +1,7 @@
+{"type": "object", "required": ["scenes"],
+ "properties": {"scenes": {"type": "array", "minItems": 1, "items": {"type": "object", "required": ["id", "environment_id", "characters", "summary", "lines"],
+  "properties": {"id": {"$ref": "common.schema.json#/$defs/id"}, "environment_id": {"$ref": "common.schema.json#/$defs/id"},
+   "characters": {"type": "array", "items": {"$ref": "common.schema.json#/$defs/id"}}, "summary": {"$ref": "common.schema.json#/$defs/text"},
+   "lines": {"type": "array", "items": {"type": "object", "required": ["id", "character_id", "text"], "properties": {
+     "id": {"$ref": "common.schema.json#/$defs/id"}, "character_id": {"type": ["string", "null"]}, "text": {"$ref": "common.schema.json#/$defs/text"},
+     "direction": {"type": "string"}}}}}}}}}

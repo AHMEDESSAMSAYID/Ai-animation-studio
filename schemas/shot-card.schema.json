@@ -1,70 +1,42 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "shot-card.schema.json",
+  "title": "Shot Card",
   "type": "object",
-  "required": [
-    "id",
-    "scene_id",
-    "duration_seconds",
-    "reference_versions",
-    "camera",
-    "start_state",
-    "action",
-    "end_state",
-    "continuity",
-    "audio_cues"
-  ],
+  "required": ["id", "scene_id", "order", "duration_seconds", "characters", "environment", "props", "camera", "screen_direction", "eyeline", "lighting", "initial_state", "action", "final_state", "dialogue", "audio_cues", "transition", "continuity"],
+  "additionalProperties": false,
   "properties": {
-    "id": {
-      "type": "string",
-      "pattern": "^[A-Za-z0-9_-]+$"
-    },
-    "scene_id": {
-      "type": "string"
-    },
-    "duration_seconds": {
-      "type": "number",
-      "exclusiveMinimum": 0
-    },
-    "reference_versions": {
-      "type": "array",
-      "items": {
-        "type": "string"
-      },
-      "minItems": 1
-    },
-    "camera": {
-      "type": "object",
-      "required": [
-        "framing",
-        "angle",
-        "movement"
-      ],
-      "properties": {
-        "framing": {
-          "type": "string"
-        },
-        "angle": {
-          "type": "string"
-        },
-        "movement": {
-          "type": "string"
-        }
-      }
-    },
-    "start_state": {
-      "type": "string"
-    },
-    "action": {
-      "type": "string"
-    },
-    "end_state": {
-      "type": "string"
-    },
-    "continuity": {
-      "type": "string"
-    },
-    "audio_cues": {
-      "type": "array"
-    }
+    "id": {"$ref": "common.schema.json#/$defs/id"},
+    "episode_id": {"$ref": "common.schema.json#/$defs/id"},
+    "scene_id": {"$ref": "common.schema.json#/$defs/id"},
+    "order": {"type": "integer", "minimum": 1},
+    "duration_seconds": {"$ref": "common.schema.json#/$defs/seconds"},
+    "characters": {"type": "array", "items": {"type": "object", "required": ["id", "ref"], "additionalProperties": false,
+      "properties": {"id": {"$ref": "common.schema.json#/$defs/id"}, "ref": {"$ref": "common.schema.json#/$defs/ref"},
+        "extra_refs": {"type": "array", "items": {"$ref": "common.schema.json#/$defs/ref"}},
+        "position": {"type": "string"}, "expression": {"type": "string"}}}},
+    "environment": {"type": "object", "required": ["id", "ref"], "additionalProperties": false,
+      "properties": {"id": {"$ref": "common.schema.json#/$defs/id"}, "ref": {"$ref": "common.schema.json#/$defs/ref"},
+        "extra_refs": {"type": "array", "items": {"$ref": "common.schema.json#/$defs/ref"}}, "area": {"type": "string"}}},
+    "props": {"type": "array", "items": {"type": "object", "required": ["id", "ref"], "additionalProperties": false,
+      "properties": {"id": {"$ref": "common.schema.json#/$defs/id"}, "ref": {"$ref": "common.schema.json#/$defs/ref"}, "state": {"type": "string"}}}},
+    "camera": {"type": "object", "required": ["framing", "angle", "movement"], "additionalProperties": false,
+      "properties": {"framing": {"$ref": "common.schema.json#/$defs/text"}, "angle": {"$ref": "common.schema.json#/$defs/text"},
+        "movement": {"$ref": "common.schema.json#/$defs/text"}, "lens": {"type": "string"}}},
+    "screen_direction": {"$ref": "common.schema.json#/$defs/text"},
+    "eyeline": {"$ref": "common.schema.json#/$defs/text"},
+    "lighting": {"$ref": "common.schema.json#/$defs/text"},
+    "initial_state": {"$ref": "common.schema.json#/$defs/text"},
+    "action": {"$ref": "common.schema.json#/$defs/text"},
+    "action_beats": {"type": "array", "items": {"$ref": "common.schema.json#/$defs/text"}},
+    "final_state": {"$ref": "common.schema.json#/$defs/text"},
+    "dialogue": {"type": "array", "items": {"type": "object", "required": ["line_id", "text"], "properties": {
+      "line_id": {"$ref": "common.schema.json#/$defs/id"}, "character_id": {"type": ["string", "null"]}, "text": {"type": "string"}}}},
+    "audio_cues": {"type": "array", "items": {"type": "string"}},
+    "transition": {"type": "object", "required": ["in", "out"], "properties": {"in": {"type": "string"}, "out": {"type": "string"}}},
+    "continuity": {"type": "object", "required": ["from_previous", "to_next"], "properties": {
+      "from_previous": {"type": "string"}, "to_next": {"type": "string"}, "notes": {"type": "string"}}},
+    "keyframe_mode": {"enum": ["start_only", "start_end", "multi_reference"]},
+    "split_from": {"$ref": "common.schema.json#/$defs/id"}
   }
 }

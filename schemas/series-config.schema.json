@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["series_id", "version", "status", "sections", "setup_hashes"],
+  "properties": {
+    "series_id": {"$ref": "common.schema.json#/$defs/id"},
+    "version": {"type": "integer", "minimum": 1},
+    "status": {"enum": ["pending_approval", "approved"]},
+    "setup_hashes": {"type": "object"},
+    "sections": {
+      "type": "object",
+      "required": ["identity", "audience_education", "visual_direction", "characters", "environments", "props", "voices", "cinematography", "animation", "quality", "budget", "integration"],
+      "properties": {
+        "identity": {"type": "object", "required": ["series_title", "working_language", "dialect", "genre", "episode_duration_seconds"]},
+        "audience_education": {"type": "object", "required": ["age_min", "age_max", "educational_objectives", "educational_reviewer"]},
+        "visual_direction": {"type": "object", "required": ["design_status", "modification_policy", "art_style", "image_standards"]},
+        "characters": {"type": "object", "required": ["roster", "anchor_character_id"]},
+        "environments": {"type": "object", "required": ["recurring_environments"]},
+        "props": {"type": "object", "required": ["recurring_props"]},
+        "voices": {"type": "object", "required": ["voice_profiles", "voice_rights_confirmed"]},
+        "cinematography": {"type": "object", "required": ["aspect_ratio", "resolution", "frame_rate"]},
+        "animation": {"type": "object", "required": ["max_shot_seconds", "max_actions_per_shot"]},
+        "quality": {"type": "object", "required": ["approvers", "retry_limit"]},
+        "budget": {"type": "object", "required": ["usage_units", "monthly_limits", "spend_authorizers", "unknown_cost_policy"]},
+        "integration": {"type": "object", "required": ["storage_check", "providers"]}
+      }
+    }
+  }
+}

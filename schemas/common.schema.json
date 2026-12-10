@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "common.schema.json",
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"},
+    "ref": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}/[a-z_]+(\\.[a-z0-9_]+)?@v[0-9]+$"},
+    "text": {"type": "string", "minLength": 1},
+    "seconds": {"type": "number", "exclusiveMinimum": 0},
+    "file": {"type": "string", "minLength": 1},
+    "id_list": {"type": "array", "items": {"$ref": "#/$defs/id"}, "uniqueItems": true}
+  }
+}

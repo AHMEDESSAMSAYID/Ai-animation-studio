@@ -1,0 +1,1100 @@
+{
+  "version": 1,
+  "classifications": {
+    "required_input": "مدخل مطلوب من المستخدم",
+    "optional_input": "مدخل اختياري",
+    "derived_from_files": "مستخرج من الملفات",
+    "ai_proposed_default": "اقتراح افتراضي من الذكاء الاصطناعي",
+    "human_approval": "يتطلب اعتماد بشري",
+    "technical_config": "إعداد تقني"
+  },
+  "sections": [
+    {
+      "id": "identity",
+      "order": 1,
+      "label_ar": "هوية المسلسل",
+      "depends_on": [],
+      "fields": [
+        {
+          "id": "series_title",
+          "label_ar": "اسم المسلسل",
+          "classification": "required_input",
+          "schema": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        {
+          "id": "working_language",
+          "label_ar": "لغة العمل",
+          "classification": "required_input",
+          "schema": {
+            "type": "string",
+            "minLength": 1
+          },
+          "hint": "رمز اللغة مثل ar"
+        },
+        {
+          "id": "dialect",
+          "label_ar": "اللهجة",
+          "classification": "required_input",
+          "schema": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        {
+          "id": "genre",
+          "label_ar": "النوع الفني",
+          "classification": "required_input",
+          "schema": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        {
+          "id": "episode_duration_seconds",
+          "label_ar": "مدة الحلقة المستهدفة بالثواني",
+          "classification": "required_input",
+          "schema": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          }
+        },
+        {
+          "id": "episode_count",
+          "label_ar": "عدد الحلقات المخطط",
+          "classification": "optional_input",
+          "schema": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        {
+          "id": "logline",
+          "label_ar": "الفكرة العامة في سطرين",
+          "classification": "ai_proposed_default",
+          "schema": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        {
+          "id": "existing_materials",
+          "label_ar": "الملفات والمواد الموجودة",
+          "classification": "derived_from_files",
+          "schema": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 0
+          },
+          "hint": "افحص الملفات المرفقة أولاً"
+        }
+      ]
+    },
+    {
+      "id": "audience_education",
+      "order": 2,
+      "label_ar": "الجمهور والأهداف التعليمية",
+      "depends_on": [
+        "identity"
+      ],
+      "fields": [
+        {
+          "id": "age_min",
+          "label_ar": "أصغر عمر مستهدف",
+          "classification": "required_input",
+          "schema": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        {
+          "id": "age_max",
+          "label_ar": "أكبر عمر مستهدف",
+          "classification": "required_input",
+          "schema": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        {
+          "id": "educational_objectives",
+          "label_ar": "الأهداف التعليمية",
+          "classification": "required_input",
+          "schema": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 1
+          }
+        },
+        {
+          "id": "allowed_topics",
+          "label_ar": "موضوعات مسموحة",
+          "classification": "optional_input",
+          "schema": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 0
+          }
+        },
+        {
+          "id": "forbidden_topics",
+          "label_ar": "موضوعات ممنوعة",
+          "classification": "required_input",
+          "schema": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 0
+          }
+        },
+        {
+          "id": "lesson_delivery_style",
+          "label_ar": "أسلوب تقديم الدرس",
+          "classification": "ai_proposed_default",
+          "schema": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        {
+          "id": "child_safety_rules",
+          "label_ar": "قواعد سلامة الأطفال",
+          "classification": "ai_proposed_default",
+          "schema": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 1
+          }
+        },
+        {
+          "id": "educational_reviewer",
+          "label_ar": "مسؤول اعتماد المحتوى التعليمي",
+          "classification": "human_approval",
+          "schema": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "visual_direction",
+      "order": 3,
+      "label_ar": "الاتجاه البصري",
+      "depends_on": [
+        "identity"
+      ],
+      "fields": [
+        {
+          "id": "design_status",
+          "label_ar": "حالة التصميم الحالي",
+          "classification": "required_input",
+          "schema": {
+            "type": "string",
+            "enum": [
+              "approved_existing",
+              "partially_defined",
+              "new"
+            ]
+          }
+        },
+        {
+          "id": "modification_policy",
+          "label_ar": "درجة التعديل المسموحة على التصميم",
+          "classification": "human_approval",
+          "schema": {
+            "type": "string",
+            "enum": [
+              "preserve_identity",
+              "cosmetic_cleanup_allowed",
+              "redesign_allowed"
+            ]
+          },
+          "default": "preserve_identity"
+        },
+        {
+          "id": "art_style",
+          "label_ar": "الأسلوب الفني",
+          "classification": "derived_from_files",
+          "schema": {
+            "type": "string",
+            "minLength": 1
+          },
+          "hint": "استنتجه من المراجع ثم اطلب التأكيد"
+        },
+        {
+          "id": "reference_style_files",
+          "label_ar": "ملفات المراجع البصرية",
+          "classification": "derived_from_files",
+          "schema": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 0
+          }
+        },
+        {
+          "id": "palette_direction",
+          "label_ar": "اتجاه الألوان",
+          "classification": "ai_proposed_default",
+          "schema": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        {
+          "id": "rendering_conventions",
+          "label_ar": "قواعد الإظهار (الخطوط، الظلال، الخامات)",
+          "classification": "ai_proposed_default",
+          "schema": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        {
+          "id": "image_standards",
+          "label_ar": "المعايير التقنية للصور",
+          "classification": "technical_config",
+          "schema": {
+            "type": "object",
+            "required": [
+              "min_long_edge",
+              "master_format",
+              "color_space",
+              "background"
+            ],
+            "properties": {
+              "min_long_edge": {
+                "type": "integer",
+                "minimum": 256
+              },
+              "master_format": {
+                "enum": [
+                  "png"
+                ]
+              },
+              "derivative_format": {
+                "enum": [
+                  "webp",
+                  "none"
+                ]
+              },
+              "color_space": {
+                "enum": [
+                  "sRGB"
+                ]
+              },
+              "background": {
+                "type": "string"
+              },
+              "safe_margin_percent": {
+                "type": "number",
+                "minimum": 0
+              }
+            }
+          },
+          "default": {
+            "min_long_edge": 2048,
+            "master_format": "png",
+            "derivative_format": "webp",
+            "color_space": "sRGB",
+            "background": "transparent_or_neutral",
+            "safe_margin_percent": 5
+          }
+        }
+      ]
+    },
+    {
+      "id": "characters",
+      "order": 4,
+      "label_ar": "الشخصيات",
+      "depends_on": [
+        "visual_direction"
+      ],
+      "fields": [
+        {
+          "id": "roster",
+          "label_ar": "قائمة الشخصيات (معرّف، اسم، دور)",
+          "classification": "required_input",
+          "schema": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "name"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
+                },
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "role": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "minItems": 1
+          }
+        },
+        {
+          "id": "anchor_character_id",
+          "label_ar": "الشخصية المرجعية للطول (=100 وحدة)",
+          "classification": "ai_proposed_default",
+          "schema": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
+          }
+        },
+        {
+          "id": "character_reference_files",
+          "label_ar": "صور الشخصيات الموجودة",
+          "classification": "derived_from_files",
+          "schema": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 0
+          }
+        },
+        {
+          "id": "required_reference_set",
+          "label_ar": "مجموعة المراجع المطلوبة لكل شخصية",
+          "classification": "technical_config",
+          "schema": {
+            "type": "string",
+            "enum": [
+              "standard",
+              "reduced"
+            ]
+          },
+          "default": "standard"
+        },
+        {
+          "id": "identity_change_policy",
+          "label_ar": "سياسة تغيير هوية الشخصية",
+          "classification": "technical_config",
+          "schema": {
+            "const": "explicit_approval_required"
+          },
+          "default": "explicit_approval_required"
+        }
+      ]
+    },
+    {
+      "id": "environments",
+      "order": 5,
+      "label_ar": "البيئات والأماكن",
+      "depends_on": [
+        "visual_direction"
+      ],
+      "fields": [
+        {
+          "id": "recurring_environments",
+          "label_ar": "الأماكن المتكررة",
+          "classification": "required_input",
+          "schema": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "name"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
+                },
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "minItems": 0
+          }
+        },
+        {
+          "id": "environment_reference_files",
+          "label_ar": "صور ومخططات الأماكن",
+          "classification": "derived_from_files",
+          "schema": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 0
+          }
+        },
+        {
+          "id": "default_time_of_day",
+          "label_ar": "التوقيت الافتراضي",
+          "classification": "ai_proposed_default",
+          "schema": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "props",
+      "order": 6,
+      "label_ar": "الأدوات والإكسسوارات",
+      "depends_on": [
+        "visual_direction"
+      ],
+      "fields": [
+        {
+          "id": "recurring_props",
+          "label_ar": "الأدوات المتكررة",
+          "classification": "required_input",
+          "schema": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "name"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
+                },
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "owner_id": {
+                  "type": "string"
+                }
+              }
+            },
+            "minItems": 0
+          }
+        },
+        {
+          "id": "prop_reference_files",
+          "label_ar": "صور الأدوات",
+          "classification": "derived_from_files",
+          "schema": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "voices",
+      "order": 7,
+      "label_ar": "الأصوات",
+      "depends_on": [
+        "characters"
+      ],
+      "fields": [
+        {
+          "id": "voice_profiles",
+          "label_ar": "ملف صوت لكل شخصية",
+          "classification": "required_input",
+          "schema": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "character_id",
+                "description"
+              ],
+              "properties": {
+                "character_id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
+                },
+                "description": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "tone": {
+                  "type": "string"
+                },
+                "pace": {
+                  "type": "string"
+                },
+                "licensed_sample": {
+                  "type": "string"
+                }
+              }
+            },
+            "minItems": 1
+          }
+        },
+        {
+          "id": "voice_tool",
+          "label_ar": "أداة الصوت",
+          "classification": "optional_input",
+          "schema": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        {
+          "id": "voice_rights_confirmed",
+          "label_ar": "تأكيد حقوق استخدام الأصوات",
+          "classification": "human_approval",
+          "schema": {
+            "type": "boolean",
+            "const": true
+          }
+        },
+        {
+          "id": "lip_sync_method",
+          "label_ar": "طريقة مزامنة الشفاه",
+          "classification": "ai_proposed_default",
+          "schema": {
+            "enum": [
+              "none",
+              "generator_native",
+              "viseme_keyframes",
+              "manual_edit"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "cinematography",
+      "order": 8,
+      "label_ar": "التصوير والكاميرا",
+      "depends_on": [
+        "identity"
+      ],
+      "fields": [
+        {
+          "id": "aspect_ratio",
+          "label_ar": "نسبة العرض",
+          "classification": "technical_config",
+          "schema": {
+            "enum": [
+              "16:9",
+              "9:16",
+              "1:1",
+              "4:3",
+              "21:9"
+            ]
+          },
+          "default": "16:9"
+        },
+        {
+          "id": "resolution",
+          "label_ar": "دقة الإخراج",
+          "classification": "technical_config",
+          "schema": {
+            "type": "string",
+            "pattern": "^[0-9]{3,5}x[0-9]{3,5}$"
+          },
+          "default": "1920x1080"
+        },
+        {
+          "id": "frame_rate",
+          "label_ar": "معدل الإطارات",
+          "classification": "technical_config",
+          "schema": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "default": 24
+        },
+        {
+          "id": "camera_style",
+          "label_ar": "أسلوب الكاميرا",
+          "classification": "ai_proposed_default",
+          "schema": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        {
+          "id": "shot_vocabulary",
+          "label_ar": "أنواع اللقطات المعتمدة",
+          "classification": "ai_proposed_default",
+          "schema": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 1
+          },
+          "default": [
+            "extreme_wide",
+            "wide",
+            "full",
+            "medium",
+            "medium_close",
+            "close_up",
+            "extreme_close_up",
+            "over_the_shoulder",
+            "pov",
+            "insert"
+          ]
+        },
+        {
+          "id": "continuity_rules",
+          "label_ar": "قواعد الاستمرارية",
+          "classification": "ai_proposed_default",
+          "schema": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 1
+          },
+          "default": [
+            "180-degree rule",
+            "consistent screen direction",
+            "eyeline match",
+            "match action across cuts"
+          ]
+        },
+        {
+          "id": "transition_rules",
+          "label_ar": "قواعد الانتقال",
+          "classification": "ai_proposed_default",
+          "schema": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "animation",
+      "order": 9,
+      "label_ar": "الحركة والتحريك",
+      "depends_on": [
+        "visual_direction"
+      ],
+      "fields": [
+        {
+          "id": "motion_style",
+          "label_ar": "أسلوب الحركة",
+          "classification": "ai_proposed_default",
+          "schema": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        {
+          "id": "exaggeration_limits",
+          "label_ar": "حدود المبالغة",
+          "classification": "ai_proposed_default",
+          "schema": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        {
+          "id": "max_shot_seconds",
+          "label_ar": "أقصى مدة للقطة المولدة",
+          "classification": "technical_config",
+          "schema": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "default": 10
+        },
+        {
+          "id": "preferred_shot_seconds",
+          "label_ar": "المدة المفضلة للقطة",
+          "classification": "technical_config",
+          "schema": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "default": 5
+        },
+        {
+          "id": "max_actions_per_shot",
+          "label_ar": "أقصى عدد أفعال في اللقطة",
+          "classification": "technical_config",
+          "schema": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "default": 2
+        },
+        {
+          "id": "max_characters_per_shot",
+          "label_ar": "أقصى عدد شخصيات متحركة في اللقطة",
+          "classification": "technical_config",
+          "schema": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "default": 3
+        }
+      ]
+    },
+    {
+      "id": "quality",
+      "order": 10,
+      "label_ar": "معايير الجودة",
+      "depends_on": [
+        "audience_education"
+      ],
+      "fields": [
+        {
+          "id": "approvers",
+          "label_ar": "أسماء المعتمِدين",
+          "classification": "required_input",
+          "schema": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 1
+          }
+        },
+        {
+          "id": "acceptance_criteria",
+          "label_ar": "معايير القبول",
+          "classification": "ai_proposed_default",
+          "schema": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 1
+          }
+        },
+        {
+          "id": "blocking_defects",
+          "label_ar": "العيوب المانعة",
+          "classification": "ai_proposed_default",
+          "schema": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 1
+          },
+          "default": [
+            "character identity drift",
+            "missing accessory",
+            "anatomy error",
+            "wrong relative scale",
+            "continuity break",
+            "unsafe content for children",
+            "unreadable dialogue audio"
+          ]
+        },
+        {
+          "id": "retry_limit",
+          "label_ar": "حد المحاولات لكل لقطة",
+          "classification": "technical_config",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10
+          },
+          "default": 3
+        },
+        {
+          "id": "duration_tolerance_seconds",
+          "label_ar": "سماحية المدة",
+          "classification": "technical_config",
+          "schema": {
+            "type": "number",
+            "minimum": 0
+          },
+          "default": 0.5
+        },
+        {
+          "id": "audio_loudness_lufs",
+          "label_ar": "مستوى الصوت المستهدف LUFS",
+          "classification": "technical_config",
+          "schema": {
+            "type": "number"
+          },
+          "default": -16
+        },
+        {
+          "id": "true_peak_dbtp",
+          "label_ar": "أقصى ذروة dBTP",
+          "classification": "technical_config",
+          "schema": {
+            "type": "number"
+          },
+          "default": -1
+        }
+      ]
+    },
+    {
+      "id": "budget",
+      "order": 11,
+      "label_ar": "الميزانية وحدود التوليد",
+      "depends_on": [
+        "quality"
+      ],
+      "fields": [
+        {
+          "id": "usage_units",
+          "label_ar": "وحدات الاستخدام لكل مزود",
+          "classification": "required_input",
+          "schema": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "provider",
+                "unit"
+              ],
+              "properties": {
+                "provider": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "unit": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "minItems": 1
+          }
+        },
+        {
+          "id": "monthly_limits",
+          "label_ar": "الحد الشهري لكل وحدة",
+          "classification": "required_input",
+          "schema": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "unit",
+                "limit"
+              ],
+              "properties": {
+                "unit": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "limit": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "provider": {
+                  "type": "string"
+                }
+              }
+            },
+            "minItems": 1
+          }
+        },
+        {
+          "id": "episode_limits",
+          "label_ar": "حد الحلقة لكل وحدة",
+          "classification": "optional_input",
+          "schema": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "unit",
+                "limit"
+              ],
+              "properties": {
+                "unit": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "limit": {
+                  "type": "number",
+                  "minimum": 0
+                }
+              }
+            },
+            "minItems": 0
+          }
+        },
+        {
+          "id": "shot_limits",
+          "label_ar": "حد اللقطة لكل وحدة",
+          "classification": "optional_input",
+          "schema": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "unit",
+                "limit"
+              ],
+              "properties": {
+                "unit": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "limit": {
+                  "type": "number",
+                  "minimum": 0
+                }
+              }
+            },
+            "minItems": 0
+          }
+        },
+        {
+          "id": "spend_authorizers",
+          "label_ar": "المخوَّلون بالإنفاق",
+          "classification": "required_input",
+          "schema": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 1
+          }
+        },
+        {
+          "id": "unknown_cost_policy",
+          "label_ar": "سياسة التكلفة المجهولة",
+          "classification": "technical_config",
+          "schema": {
+            "enum": [
+              "block",
+              "require_explicit_acceptance"
+            ]
+          },
+          "default": "require_explicit_acceptance"
+        }
+      ]
+    },
+    {
+      "id": "integration",
+      "order": 12,
+      "label_ar": "التحقق من الأدوات والتخزين",
+      "depends_on": [
+        "budget"
+      ],
+      "fields": [
+        {
+          "id": "storage_check",
+          "label_ar": "فحص مساحة العمل المشتركة",
+          "classification": "derived_from_files",
+          "schema": {
+            "type": "object",
+            "required": [
+              "ok"
+            ],
+            "properties": {
+              "ok": {
+                "const": true
+              }
+            }
+          },
+          "hint": "يُملأ تلقائياً عبر setup autodetect"
+        },
+        {
+          "id": "ffmpeg_check",
+          "label_ar": "فحص FFmpeg و FFprobe",
+          "classification": "derived_from_files",
+          "schema": {
+            "type": "object",
+            "required": [
+              "ffmpeg",
+              "ffprobe"
+            ]
+          },
+          "hint": "يُملأ تلقائياً"
+        },
+        {
+          "id": "providers",
+          "label_ar": "المزودون وطريقة التشغيل",
+          "classification": "derived_from_files",
+          "schema": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "provider",
+                "mode"
+              ],
+              "properties": {
+                "provider": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "mode": {
+                  "enum": [
+                    "connector",
+                    "manual"
+                  ]
+                },
+                "verified": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "minItems": 1
+          },
+          "hint": "من سجل القدرات"
+        },
+        {
+          "id": "backup_policy",
+          "label_ar": "سياسة النسخ الاحتياطي",
+          "classification": "ai_proposed_default",
+          "schema": {
+            "type": "string",
+            "minLength": 1
+          },
+          "default": "daily metadata backup; media mirrored by shared storage"
+        },
+        {
+          "id": "test_mode",
+          "label_ar": "وضع الاختبار (بيانات وهمية)",
+          "classification": "technical_config",
+          "schema": {
+            "type": "boolean"
+          },
+          "default": false
+        }
+      ]
+    }
+  ]
+}
