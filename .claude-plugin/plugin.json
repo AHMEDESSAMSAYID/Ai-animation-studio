@@ -1,0 +1,5 @@
+{
+  "name": "ma-ocean-animation-studio",
+  "version": "0.1.0",
+  "description": "Interactive animation production workflow with approval gates and persistent local state"
+}

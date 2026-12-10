@@ -1,0 +1,135 @@
+{
+  "version": 1,
+  "stages": [
+    {
+      "id": "setup",
+      "label": "تأسيس السلسلة",
+      "required": [
+        "identity",
+        "audience",
+        "educational_policy",
+        "visual_style",
+        "characters",
+        "environments",
+        "props",
+        "voices",
+        "directing",
+        "animation",
+        "quality",
+        "budget",
+        "tool_capabilities"
+      ],
+      "approval": true
+    },
+    {
+      "id": "brief",
+      "label": "ملخص الحلقة",
+      "required": [
+        "objective",
+        "duration",
+        "premise"
+      ],
+      "approval": true
+    },
+    {
+      "id": "story",
+      "label": "القصة",
+      "required": [
+        "story",
+        "learning_outcome"
+      ],
+      "approval": true
+    },
+    {
+      "id": "script",
+      "label": "السيناريو",
+      "required": [
+        "dialogue",
+        "scene_breakdown"
+      ],
+      "approval": true
+    },
+    {
+      "id": "voice",
+      "label": "الصوت الأولي",
+      "required": [
+        "voice_assets",
+        "timing"
+      ],
+      "approval": true
+    },
+    {
+      "id": "directing",
+      "label": "الإخراج",
+      "required": [
+        "shot_list",
+        "continuity_plan"
+      ],
+      "approval": true
+    },
+    {
+      "id": "storyboard",
+      "label": "الستوري بورد",
+      "required": [
+        "boards",
+        "reference_assets"
+      ],
+      "approval": true
+    },
+    {
+      "id": "animatic",
+      "label": "الأنيماتيك",
+      "required": [
+        "timeline",
+        "review_asset"
+      ],
+      "approval": true
+    },
+    {
+      "id": "keyframes",
+      "label": "الصور المرجعية",
+      "required": [
+        "shot_cards",
+        "approved_reference_assets"
+      ],
+      "approval": true
+    },
+    {
+      "id": "video",
+      "label": "التحريك",
+      "required": [
+        "approved_shot_assets",
+        "generation_log"
+      ],
+      "approval": true
+    },
+    {
+      "id": "post",
+      "label": "المونتاج",
+      "required": [
+        "edit_manifest",
+        "audio_mix",
+        "draft_asset"
+      ],
+      "approval": true
+    },
+    {
+      "id": "qc",
+      "label": "الجودة النهائية",
+      "required": [
+        "review_report",
+        "final_asset"
+      ],
+      "approval": true
+    },
+    {
+      "id": "export",
+      "label": "التصدير",
+      "required": [
+        "export_asset",
+        "delivery_check"
+      ],
+      "approval": true
+    }
+  ]
+}

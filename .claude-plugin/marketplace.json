@@ -1,0 +1,13 @@
+{
+  "name": "ma-ocean-studio",
+  "owner": {
+    "name": "MA Ocean"
+  },
+  "plugins": [
+    {
+      "name": "ma-ocean-animation-studio",
+      "source": "./",
+      "description": "Animation production workflow"
+    }
+  ]
+}
