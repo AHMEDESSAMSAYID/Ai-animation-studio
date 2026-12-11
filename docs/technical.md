@@ -105,6 +105,14 @@ superseded; identity change → approved derivatives become needs_review.
 - Requirements on storage: atomic rename and exclusive create (checked by `workspace check-storage`). Cloud sync
   folders do not provide these guarantees across machines; their conflict copies are detected and block work.
 
+### Git sync mode (sync.py)
+For members in different places. `settings.sync.mode = "git"` in `studio-workspace.json`; `.studio/turn.json` (committed)
+names the single member allowed to write. `Workspace.lock()` refuses (`NOT_YOUR_TURN`) any engine write by anyone else,
+so the two clones can never diverge in normal use. `sync start` fetches, fast-forwards, writes the claim and pushes;
+a rejected push (someone claimed first) resets only the claim commit. Only `merge --ff-only` is ever used; divergence
+(possible only after an admin's forced release) stops with `DIVERGED` and changes nothing. `.gitignore` excludes
+locks, probes, temp files and `backups/`; Git LFS tracks media when installed; files over 50 MB without LFS are refused.
+
 ## 8. Extending
 - New stage: add to `config/workflow.json`, add `schemas/stages/<id>.schema.json`, optional cross-checks in
   `Episode._cross_validate`, tests.

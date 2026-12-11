@@ -23,6 +23,20 @@ proposals and AI assessments; approvals by non-humans are refused.
 | Add a teammate | `workspace member-add --name "N" --roles producer,approver,spender` |
 | Storage probe / lock holder / conflicts / audit | `workspace check-storage` · `workspace unlock` · `workspace conflicts` · `workspace audit` |
 
+## Shared sync through a private Git/GitHub repository (team in different places)
+| Purpose | Command |
+|---|---|
+| Admin: publish this workspace to an EMPTY private repo | `sync enable --remote https://github.com/OWNER/REPO.git` |
+| Colleague: download it on a new computer | `--actor "N" sync join --remote URL --to EMPTY_DIR` |
+| Who holds the turn / refresh this copy | `sync status` (fast-forward only) |
+| Take the turn before changing anything | `sync start` |
+| Upload progress, keep the turn | `sync save [--message T]` |
+| Upload and hand back the turn | `sync finish [--message T]` |
+| Admin: free the turn of an unreachable holder | `sync release --reason T` |
+| Store media with Git LFS (after installing it) | `sync enable-lfs` |
+
+Errors: `NOT_YOUR_TURN`, `TURN_TAKEN`, `LOCAL_CHANGES`, `PUSH_REJECTED`, `DIVERGED`, `FILE_TOO_LARGE`, `GIT_MISSING`, `LFS_MISSING`.
+
 ## Setup wizard
 | Purpose | Command |
 |---|---|

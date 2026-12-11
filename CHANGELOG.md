@@ -1,5 +1,12 @@
 # Release notes
 
+## 1.0.0-rc.2 — 2026-12-11
+### Added
+- Turn-based shared sync through a private Git/GitHub repository for teams in different places (`sync enable|join|
+  status|start|save|finish|release|enable-lfs`). Engine writes are refused without the turn; fast-forward only, no
+  automatic merges; Git LFS for media; local-only files (locks, backups) are never shared.
+- 8 automated tests (two clones and a bare remote); 86 tests in total.
+
 ## 1.0.0-rc.1 — 2026-12-10
 Release candidate. **Not production-ready** until the pilot in docs/acceptance.md passes.
 

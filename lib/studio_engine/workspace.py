@@ -111,7 +111,7 @@ class Workspace:
 
     # ---------- locking ----------
     @contextlib.contextmanager
-    def lock(self, actor: str | None = None) -> Iterator[None]:
+    def lock(self, actor: str | None = None, _sync: bool = False) -> Iterator[None]:
         if self._lock_depth:
             self._lock_depth += 1
             try:
@@ -119,6 +119,8 @@ class Workspace:
             finally:
                 self._lock_depth -= 1
             return
+        if not _sync:
+            self._check_turn(actor)
         self.lock_path.parent.mkdir(parents=True, exist_ok=True)
         info = {"actor": actor, "host": socket.gethostname(), "pid": os.getpid(), "at": time.time()}
         deadline = time.time() + LOCK_WAIT_SECONDS
@@ -143,6 +145,16 @@ class Workspace:
             self._lock_depth = 0
             with contextlib.suppress(FileNotFoundError):
                 os.unlink(self.lock_path)
+
+    def _check_turn(self, actor: str | None) -> None:
+        """In Git-sync mode only the member holding the turn may change anything (see sync.py)."""
+        if (self.meta.get("settings", {}).get("sync") or {}).get("mode") != "git":
+            return
+        turn = read_json(self.root / ".studio" / "turn.json", default={"holder": None})
+        if not actor or turn.get("holder") != actor:
+            raise StudioError("NOT_YOUR_TURN",
+                              f"Shared sync: '{actor}' must take the turn ('sync start') before changing anything "
+                              f"(current holder: {turn.get('holder')}).", turn=turn)
 
     def lock_holder(self) -> dict | None:
         try:

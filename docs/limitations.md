@@ -30,3 +30,8 @@
 13. **Backups without `--include-media`** contain metadata only; media must be protected by the shared storage.
 14. Asset-pin warnings tell when an asset's identity changed after an episode pinned it; there is no automatic
     re-pinning command.
+15. **Git sync is turn-based, not simultaneous.** Only the turn holder can change data; the other member can read a
+    copy that is as fresh as their last `sync status`. A forgotten `sync finish` blocks the colleague until the holder
+    finishes or an admin forces a release. After a forced release the old holder's unsent commits are kept but must be
+    reconciled manually (`DIVERGED`); there is no automatic merge. GitHub LFS storage/bandwidth beyond the free quota
+    is billed by GitHub. Tested with a local bare repository only, not with github.com authentication.

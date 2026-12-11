@@ -50,6 +50,15 @@ def next_step(ctx: dict) -> dict:
     if conflicts:
         out["blockers"].append({"sync_conflicts": conflicts[:20],
                                 "action": "stop: resolve sync-conflict copies before editing (see docs/ar/operating-guide.md)"})
+    sync_cfg = ws.meta.get("settings", {}).get("sync") or {}
+    if sync_cfg.get("mode") == "git":
+        from .sync import read_turn
+        t = read_turn(ws)
+        out["sync"] = {"mode": "git", "turn_holder": t.get("holder")}
+        if t.get("holder") != ctx.get("actor"):
+            out["blockers"].append({"sync_turn": t.get("holder"),
+                                    "action": "run 'sync start' to get the latest copy and take the turn before any change"
+                                    if not t.get("holder") else f"read-only: {t.get('holder')} holds the turn"})
     holder = ws.lock_holder()
     if holder:
         out["notes"] = [f"workspace write lock held by {holder.get('actor')} on {holder.get('host')}"]
@@ -175,6 +184,9 @@ def summary_ar(n: dict) -> str:
         lines.append(f"المرحلة الحالية للحلقة {n.get('episode')}: {n['stage']['label_ar']} ({n['stage']['status']})")
     if n.get("pending_approvals"):
         lines.append(f"بانتظار الاعتماد: {len(n['pending_approvals'])}")
+    if (n.get("sync") or {}).get("mode") == "git":
+        h = n["sync"].get("turn_holder")
+        lines.append(f"الدور الآن مع: {h}" if h else "لا أحد يعمل الآن؛ ابدأ دورك قبل أي تعديل")
     if n.get("blockers"):
         lines.append(f"عوائق: {len(n['blockers'])}")
     return "\n".join(lines)

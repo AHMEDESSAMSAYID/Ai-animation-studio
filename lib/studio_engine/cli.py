@@ -53,6 +53,9 @@ def build_parser() -> argparse.ArgumentParser:
     grp("workspace", {"init": [("--name", REQ)], "member-add": [("--name", REQ), ("--roles", REQ)],
                       "check-storage": [], "unlock": [("--force", FLAG)], "audit": [("--limit", {"type": int, "default": 50})],
                       "conflicts": [], "show": []})
+    grp("sync", {"enable": ["--remote"], "join": [("--remote", REQ), ("--to", REQ)], "status": [("--offline", FLAG)],
+                 "start": [], "save": ["--message"], "finish": ["--message"], "release": [("--reason", REQ)],
+                 "enable-lfs": []})
     grp("series", {"create": [], "list": [], "show": []})
     grp("setup", {"next": [], "answer": [("--section", REQ), ("--field", REQ), ("--value", REQ),
                                           ("--status", {"default": "confirmed"}), ("--source", {"default": "user"}), "--reason"],
@@ -157,6 +160,11 @@ def run(argv: list[str]) -> dict:
         ws = Workspace.init(wsp, a.name, actor)
         save_context(workspace=str(ws.root), actor=actor)
         return {"workspace": str(ws.root), "admin": actor}
+    if g == "sync" and act == "join":
+        from . import sync
+        r = sync.join(a.remote, a.to, actor)
+        save_context(workspace=r["workspace"], actor=actor)
+        return r
     if g == "backup" and act in ("verify", "restore"):
         return backup.verify(a.file) if act == "verify" else backup.restore(a.file, a.to)
     if g == "capability" and act == "templates":
@@ -167,6 +175,22 @@ def run(argv: list[str]) -> dict:
     if not wsp:
         raise StudioError("WORKSPACE_REQUIRED", "No workspace selected. Run 'context set --workspace PATH --actor NAME'.")
     ws = Workspace.open(wsp)
+    if g == "sync":
+        from . import sync
+        if act == "enable":
+            return sync.enable(ws, actor, a.remote)
+        if act == "status":
+            return sync.status(ws, actor, fetch=not a.offline)
+        if act == "start":
+            return sync.start(ws, actor)
+        if act == "save":
+            return sync.save(ws, actor, a.message)
+        if act == "finish":
+            return sync.finish(ws, actor, a.message)
+        if act == "release":
+            return sync.force_release(ws, actor, a.reason)
+        if act == "enable-lfs":
+            return sync.enable_lfs(ws, actor)
     if g == "workspace":
         if act == "member-add":
             return ws.add_member(actor, a.name, _csv(a.roles))

@@ -10,6 +10,11 @@ schemas or file paths.
 ## Every turn
 1. Identify workspace, series, episode and the employee: `context show`. If unknown, ask once (shared folder path, their
    name) and save with `context set`.
+   **Shared sync (team in different places):** if `next` shows `sync.mode = git`, run `sync status` at the start of
+   every conversation (it downloads the latest shared copy). Before ANY change the employee must hold the turn:
+   tell them who holds it; if nobody does, run `sync start`. Read-only questions need no turn. When they stop
+   working (or say «خلصت» / «سلّم الدور») run `sync finish`; offer `sync save` after important approvals.
+   Never take the turn from a colleague; only an admin may use `sync release --reason` when the holder is unreachable.
 2. Run `next --text`. It returns `phase`, `skill`, `missing`, `pending_approvals`, `blockers`, `next_actions`.
 3. Translate the request into an operation (table below). Check it is allowed in the current state.
 4. Load approved upstream outputs the engine points to (`episode data`, `setup show-config`, `asset show`).
@@ -34,6 +39,10 @@ schemas or file paths.
 | ولّد المراجع الناقصة / Generate missing references | `asset missing`, then character-management + image-production |
 | كم تبقى من الميزانية؟ / Remaining budget | cost-management: `cost report` |
 | ما العوائق؟ / Production blockers | `next` blockers + `episode status` blockers |
+| هبدأ شغل / I'm starting work (shared sync) | `sync start` |
+| خلصت / سلّم الدور / I'm done | `sync finish --message "short summary"` |
+| مين شغال دلوقتي؟ / Who is working now? | `sync status` |
+| ارفع شغلي / Save my work to the shared copy | `sync save` |
 
 ## Hard rules
 - Programmatic gates win. Do not try alternative commands to bypass a refusal.
