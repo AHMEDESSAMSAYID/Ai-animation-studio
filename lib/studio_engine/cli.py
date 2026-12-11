@@ -81,8 +81,13 @@ def build_parser() -> argparse.ArgumentParser:
                               ("--eye-level", {"type": int}), ("--chin", {"type": int}),
                               ("--shoulder-left", {"type": int}), ("--shoulder-right", {"type": int})],
                   "set": [("--asset", REQ), ("--units", {"required": True, "type": float})],
-                  "approve": [("--asset", REQ)], "chart": [("--include", {}), ("--no-grid", FLAG)], "show": []})
-    grp("registry", {"build": []})
+                  "approve": [("--asset", REQ)], "chart": [("--include", {}), ("--no-grid", FLAG)],
+                  "lineup": [("--slot", {"default": "view.front_3q"}), ("--include", {}), ("--no-grid", FLAG)],
+                  "approve-chart": [("--ver", INT_REQ)], "show": []})
+    grp("registry", {"build": [], "approve": [("--ver", INT_REQ)], "show": []})
+    grp("readiness", {"status": [("--all", FLAG)], "plan": [], "phase": [],
+                      "except": [("--check", REQ), ("--reason", REQ)], "revoke": [("--check", REQ), ("--reason", REQ)],
+                      "approve": ["--note"], "exceptions": []})
     grp("capability", {"record": [("--provider", REQ), ("--mode", REQ), ("--checks", REQ), ("--evidence", REQ), "--tool-name"],
                        "verify": [("--provider", REQ), ("--note", REQ)], "show": [], "detect-local": [],
                        "templates": []})
@@ -260,7 +265,10 @@ def run(argv: list[str]) -> dict:
         if act == "compile":
             return s.compile_config(actor)
         if act == "approve-config":
-            return s.approve_config(actor, a.config_version)
+            from .readiness import Readiness
+            res = s.approve_config(actor, a.config_version)
+            # Phase A is done: Phase B (asset library production) starts now
+            return {**res, "next_phase": Readiness(s).phase()}
         if act == "show-config":
             return s.config(a.config_version)
     reg = AssetRegistry(s)
@@ -316,9 +324,36 @@ def run(argv: list[str]) -> dict:
             return sc.approve(a.asset, actor)
         if act == "chart":
             return sc.chart(actor, include=_csv(a.include) or None, grid=not a.no_grid)
+        if act == "lineup":
+            return sc.chart(actor, include=_csv(a.include) or None, grid=not a.no_grid, kind="lineup", slot=a.slot)
+        if act == "approve-chart":
+            return sc.approve_chart(a.ver, actor)
         return sc.doc()
     if g == "registry":
+        if act == "approve":
+            return scalemod.approve_registries(s, a.ver, actor)
+        if act == "show":
+            return read_json(s.dir / "registries" / "registries.json", default={"versions": []})
         return scalemod.build_registries(s, actor)
+    if g == "readiness":
+        from .readiness import Readiness
+        r = Readiness(s)
+        if act == "except":
+            return r.add_exception(a.check, actor, a.reason)
+        if act == "revoke":
+            return r.revoke_exception(a.check, actor, a.reason)
+        if act == "approve":
+            return r.approve(actor, a.note)
+        if act == "phase":
+            return r.phase()
+        if act == "exceptions":
+            return {"recorded": r.doc()["exceptions"], "in_effect": r.evaluate()["exceptions"]}
+        ev = r.evaluate()
+        if act == "plan":
+            return _plan(ev)
+        if not a.all:
+            ev["checks"] = [c for c in ev["checks"] if c["status"] != "done"]
+        return ev
     if g == "capability":
         c = Capabilities(s)
         if act == "record":
@@ -356,6 +391,8 @@ def run(argv: list[str]) -> dict:
                     pr = Shots(ep).prompt(a.shot, a.purpose)  # raises e.g. KEYFRAME_FIRST
                     prompt = prompt or pr["prompt"]
                     refs = refs or [r["ref"] for r in pr["references"]]
+            elif a.purpose == "capability_test":
+                target = {"provider": a.provider}
             else:
                 target = {"episode": eid} if eid else {}
             if not prompt:
@@ -457,6 +494,20 @@ def run(argv: list[str]) -> dict:
         if act == "split":
             return split_shot(ep, a.shot, read_json(a.file), actor, a.reason)
     raise StudioError("UNKNOWN_COMMAND", f"Unhandled command {g} {act}")
+
+
+def _plan(ev: dict) -> dict:
+    """Phase B work plan grouped for people: per group, what is done and what is still missing, in order."""
+    groups: dict = {}
+    for c in ev["checks"]:
+        g = groups.setdefault(c["group"], {"group": c["group"], "done": 0, "excepted": 0, "missing": []})
+        if c["status"] == "done":
+            g["done"] += 1
+        elif c["status"] in ("excepted", "waived"):
+            g["excepted"] += 1
+        else:
+            g["missing"].append({k: c[k] for k in ("id", "label_ar", "detail", "skill", "action", "blocked_by")})
+    return {"summary": ev["summary"], "next": ev["next"], "groups": list(groups.values()), "exceptions": ev["exceptions"]}
 
 
 def main(argv: list[str] | None = None) -> int:

@@ -1,8 +1,8 @@
 import json
 
 from conftest import PARTNER, figure_png
-from episode_helpers import (approve_all_masters, card, clip, generate, needs_ffmpeg, shots_data, submit,
-                             to_keyframes, to_shot_list)
+from episode_helpers import (approve_all_masters, card, clip, ensure_ready, generate, needs_ffmpeg, shots_data,
+                             submit, to_keyframes, to_shot_list)
 
 
 def test_episode_requires_approved_config(studio):
@@ -12,6 +12,7 @@ def test_episode_requires_approved_config(studio):
 
 def test_invalid_transitions_and_approval_rules(configured):
     st = configured
+    ensure_ready(st)
     st.run("episode", "create", "--title", "t", episode="EP01")
     # cannot skip ahead
     st.fails("INVALID_TRANSITION", "episode", "submit", "--stage", "story",
@@ -36,11 +37,12 @@ def test_invalid_transitions_and_approval_rules(configured):
     st.fails("INVALID_TRANSITION", "episode", "submit", "--stage", "brief", "--file", st.file("b3.json", brief), episode="EP01")
 
 
-def test_shot_list_blocked_until_masters_approved(configured):
+def test_episodes_locked_until_masters_approved(configured):
     st = configured
-    to_shot_list(st)
-    stage = [s for s in st.run("episode", "status", episode="EP01")["stages"] if s["stage"] == "shot_list"][0]
-    assert stage["status"] == "locked" and any("master" in b for b in stage["blockers"])
+    e = st.fails("NOT_READY", "episode", "create", "--title", "t", episode="EP01")
+    assert "asset:CHAR_A:master" in e.details["missing"]
+    # masters can never be excepted
+    st.fails("FORBIDDEN", "readiness", "except", "--check", "asset:CHAR_A:master", "--reason", "no time")
 
 
 @needs_ffmpeg
@@ -168,6 +170,7 @@ def test_per_shot_revision_and_split(configured):
 
 def test_team_claims(configured):
     st = configured
+    ensure_ready(st)
     st.run("episode", "create", "--title", "t", episode="EP01")
     st.run("episode", "claim", "--stage", "brief", episode="EP01")
     st.fails("CLAIMED", "episode", "claim", "--stage", "brief", actor=PARTNER, episode="EP01")

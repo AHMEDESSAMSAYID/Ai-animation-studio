@@ -1,5 +1,27 @@
 # Release notes
 
+## 1.1.0-rc.1 — 2026-12-11
+### Added
+- Foundation reorganised into three phases managed by the Master Orchestrator: **A** Series Configuration →
+  **B** Asset Library Production (starts automatically when the configuration is approved) → **C** Production
+  Readiness Gate. `next` reports the phase, completed outputs, missing outputs and the next step (`summary_ar`).
+- `readiness` engine module and commands (`phase`, `plan`, `status`, `except`, `revoke`, `exceptions`, `approve`).
+  Checks look at real approved files: profile, master, every reference slot, current contact sheet, approved heights,
+  approved and current scale chart and Character Lineup, approved and current registries (colour bible, material,
+  lighting, proportion), file integrity, verified production tools.
+- `episode create` is refused (`NOT_READY`) until the gate is signed and still satisfied; regressions relock it.
+- Exceptions only by an admin with a written reason; masters, profiles, integrity and the configuration can never be
+  excepted. Reference-slot exceptions are recorded as slot waivers.
+- Character Lineup (`scale lineup --slot …`), chart approval (`scale approve-chart`), versioned and hash-checked
+  registries with approval (`registry approve`), contact-sheet index.
+- Real provider verification: `capability_test` attempts (allowed during the integration section), `capability verify`
+  refuses generation providers without a returned test file (`TEST_REQUIRED`); every production generation requires a
+  verified provider (`provider_verified` gate).
+- 11 new automated tests (97 in total).
+
+### Compatibility
+- Existing workspaces and setup answers are kept as they are; no migration step. New files are created on first use.
+
 ## 1.0.0-rc.2 — 2026-12-11
 ### Added
 - Turn-based shared sync through a private Git/GitHub repository for teams in different places (`sync enable|join|

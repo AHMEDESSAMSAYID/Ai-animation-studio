@@ -16,6 +16,11 @@ description: "Environment Management: recurring locations with master establishi
 - Continuity across episodes: shot cards pin exact environment versions; a new approved version does not alter
   episodes already pinned.
 
+## Readiness (Phase B)
+Every recurring item of the approved roster needs: imported originals (or an admin exception), approved profile,
+approved master, every reference slot approved or waived with a reason, and a current contact sheet
+(`asset sheet --asset ID`). `readiness plan` shows what is missing; episodes stay locked until the gate passes.
+
 ## Common rules
 Engine: `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/studio.py"` — exact commands in `${CLAUDE_PLUGIN_ROOT}/references/engine-cli.md`. Always run `next` or the relevant `status`
 first; the engine's state is the only source of truth (never conversation memory). Speak Arabic with the employee;

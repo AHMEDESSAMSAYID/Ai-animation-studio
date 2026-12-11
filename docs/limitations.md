@@ -35,3 +35,9 @@
     finishes or an admin forces a release. After a forced release the old holder's unsent commits are kept but must be
     reconciled manually (`DIVERGED`); there is no automatic merge. GitHub LFS storage/bandwidth beyond the free quota
     is billed by GitHub. Tested with a local bare repository only, not with github.com authentication.
+15. **Readiness checks are structural, not aesthetic.** The gate proves that every required output exists, is
+    approved by a person, matches its hash and is current (identity version, fingerprints). Whether an image is
+    good is still the human approver's visual judgement.
+16. **Character Lineup** scales each image so its silhouette height equals the approved silhouette units; views
+    with strong perspective (e.g. 3/4 with foreshortening) may differ slightly from the front measurement.
+

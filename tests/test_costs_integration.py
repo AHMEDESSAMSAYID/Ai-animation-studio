@@ -2,7 +2,7 @@ import json
 import os
 import threading
 
-from conftest import ADMIN, PARTNER, PROFILE, approve_master, figure_png
+from conftest import ADMIN, PARTNER, PROFILE, approve_master, figure_png, verify_provider
 
 
 def _asset_request(st, slot="view.front", estimate=10, provider="mock", **kw):
@@ -115,6 +115,7 @@ def test_do_not_regenerate_approved_reference(configured):
 def test_provider_adapter_failure_and_manual_handoff(configured):
     st = configured
     approve_master(st, "CHAR_A", PROFILE)
+    verify_provider(st)
     att = st.run("attempt", "request", "--provider", "nano_banana", "--purpose", "asset_reference", "--unit", "credits",
                  "--asset", "CHAR_A", "--slot", "view.front", "--prompt", "front view", "--estimate", 2,
                  "--refs", "CHAR_A/master@v1")

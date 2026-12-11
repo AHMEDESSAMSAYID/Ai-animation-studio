@@ -69,7 +69,8 @@ def test_full_setup_generates_versioned_config_and_registers_assets(studio):
     assert cfg["sections"]["quality"]["retry_limit"] == 3
     ids = {a["id"] for a in studio.run("asset", "list")}
     assert ids == {"CHAR_A", "CHAR_B", "ENV_1", "PROP_1"}
-    assert studio.run("next")["phase"] in ("assets", "episode_create")
+    n = studio.run("next")
+    assert n["phase"] == "asset_library" and n["foundation"]["code"] == "B"
 
 
 def test_config_is_reused_not_reasked(configured):

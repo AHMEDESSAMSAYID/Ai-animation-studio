@@ -13,7 +13,7 @@ import pathlib
 
 from .assets import AssetRegistry
 from .media import dominant_colors, foreground_bbox
-from .util import StudioError, atomic_write_json, atomic_write_text, now, read_json
+from .util import StudioError, atomic_write_json, atomic_write_text, now, read_json, sha256_file
 
 ANCHOR_UNITS = 100.0
 
@@ -126,8 +126,14 @@ class ScaleRegistry:
 
     # ---------------- chart ----------------
     def chart(self, actor: str, *, include: list[str] | None = None, grid: bool = True,
-              px_per_unit: float = 6.0) -> dict:
+              px_per_unit: float = 6.0, kind: str = "chart", slot: str | None = None) -> dict:
+        """kind='chart': scale chart from the measured (front) references.
+        kind='lineup': character lineup from another approved view (e.g. view.front_3q); each image is scaled
+        with ONE factor so its silhouette height equals the approved silhouette units."""
+        from .readiness import scale_fingerprint
         actor = self.ws.require_role(actor, "producer")
+        if kind not in ("chart", "lineup"):
+            raise StudioError("INVALID_VALUE", "kind must be chart or lineup")
         d = self.doc()
         roster = [c["id"] for c in (self.series.setting("characters", "roster") or [])]
         ids = include or roster
@@ -140,13 +146,22 @@ class ScaleRegistry:
         for i in ids:
             e = d["entries"][i]
             m = e["measurement"]
-            ref = self.assets.resolve_ref(m["ref"])
-            s = (e["relative_height_units"] * px_per_unit) / m["anatomical_height_px"]   # ONE factor, both axes
-            bb = m["bbox"]
+            if kind == "chart":
+                ref = self.assets.resolve_ref(m["ref"])
+                bb = m["bbox"]
+                s = (e["relative_height_units"] * px_per_unit) / m["anatomical_height_px"]   # ONE factor, both axes
+                ground = m["ground_px"]
+                use_ref = m["ref"]
+            else:
+                use_ref = self.assets.approved_ref(i, slot or "view.front_3q")
+                ref = self.assets.resolve_ref(use_ref)
+                bb = foreground_bbox(ref["path"])
+                s = (e["derived_units"]["silhouette"] * px_per_unit) / bb["height_px"]       # ONE factor, both axes
+                ground = bb["bottom"]
             w_img, h_img = bb["image_width"] * s, bb["image_height"] * s
             left = x - bb["left"] * s
-            top = baseline - (m["ground_px"] + 1) * s
-            placements.append({"id": i, "ref": m["ref"], "path": ref["path"], "scale": s, "x": left, "y": top,
+            top = baseline - (ground + 1) * s
+            placements.append({"id": i, "ref": use_ref, "path": ref["path"], "scale": s, "x": left, "y": top,
                                "width": w_img, "height": h_img, "subject_width": bb["width_px"] * s,
                                "anatomical_units": e["relative_height_units"],
                                "silhouette_units": e["derived_units"]["silhouette"]})
@@ -155,7 +170,8 @@ class ScaleRegistry:
         version = len(d.get("charts", [])) + 1
         out_dir = self.series.dir / "registries" / "charts"
         out_dir.mkdir(parents=True, exist_ok=True)
-        svg_path = out_dir / f"scale-chart-v{version:02d}.svg"
+        stem = "scale-chart" if kind == "chart" else "character-lineup"
+        svg_path = out_dir / f"{stem}-v{version:02d}.svg"
         atomic_write_text(svg_path, self._svg(placements, W, H, baseline, px_per_unit, grid, max_units, svg_path.parent))
         png_path = None
         try:
@@ -165,12 +181,16 @@ class ScaleRegistry:
                 with Image.open(p["path"]) as im:
                     im = im.convert("RGBA").resize((max(1, round(p["width"])), max(1, round(p["height"]))))
                     canvas.alpha_composite(im, (round(p["x"]), round(p["y"])))
-            png_path = out_dir / f"scale-chart-v{version:02d}.png"
+            png_path = out_dir / f"{stem}-v{version:02d}.png"
             canvas.convert("RGB").save(png_path)
         except ImportError:
             pass
-        rec = {"version": version, "svg": str(svg_path.relative_to(self.ws.root)),
+        files = [svg_path] + ([png_path] if png_path else [])
+        rec = {"version": version, "kind": kind, "slot": slot if kind == "lineup" else None,
+               "svg": str(svg_path.relative_to(self.ws.root)),
                "png": str(png_path.relative_to(self.ws.root)) if png_path else None,
+               "file_hashes": {str(f.relative_to(self.ws.root)): sha256_file(f) for f in files},
+               "includes": list(ids), "fingerprint": scale_fingerprint(d, list(ids)),
                "px_per_unit": px_per_unit, "placements": [{k: v for k, v in p.items() if k != "path"} for p in placements],
                "created_by": actor, "created_at": now(), "status": "candidate",
                "note": "Assembled programmatically; uniform scale per image; common ground line."}
@@ -178,8 +198,32 @@ class ScaleRegistry:
             d = self.doc()
             d.setdefault("charts", []).append(rec)
             self._save(d)
-            self.ws.audit(actor, "scale.chart", self.series.id, {"version": version})
+            self.ws.audit(actor, "scale.chart", self.series.id, {"version": version, "kind": kind})
         return rec
+
+    def approve_chart(self, version: int, actor: str) -> dict:
+        """A person looks at the chart/lineup and approves it. Out-of-date charts cannot be approved."""
+        from .readiness import scale_fingerprint
+        actor = self.ws.require_role(actor, "approver")
+        with self.ws.lock(actor):
+            d = self.doc()
+            charts = d.get("charts", [])
+            if not 1 <= version <= len(charts):
+                raise StudioError("NO_VERSION", f"No chart version {version}.")
+            c = charts[version - 1]
+            if c.get("fingerprint") and c["fingerprint"] != scale_fingerprint(d, c.get("includes", [])):
+                raise StudioError("STALE", "Heights or references changed after this chart was made; build a new one.")
+            for rel, sha in (c.get("file_hashes") or {}).items():
+                fp = self.ws.root / rel
+                if not fp.exists() or sha256_file(fp) != sha:
+                    raise StudioError("TAMPERED", f"Chart file {rel} is missing or modified.")
+            for o in charts:
+                if o.get("kind", "chart") == c.get("kind", "chart") and o.get("status") == "approved":
+                    o["status"] = "superseded"
+            c.update(status="approved", approved_by=actor, approved_at=now())
+            self._save(d)
+            self.ws.audit(actor, "scale.approve_chart", self.series.id, {"version": version, "kind": c.get("kind", "chart")})
+        return c
 
     @staticmethod
     def _svg(pl, W, H, baseline, ppu, grid, max_units, base_dir) -> str:
@@ -240,8 +284,46 @@ def build_registries(series, actor: str) -> dict:
             "lighting-guide.json": {"generated_at": now(), **lighting},
             "proportion-registry.json": {"generated_at": now(), "anchor_id": scale.get("anchor_id"),
                                          "anchor_units": ANCHOR_UNITS, "characters": proportions}}
+    from .readiness import registry_fingerprint
+    fingerprint = registry_fingerprint(series)
+    index_path = out_dir / "registries.json"
     with series.ws.lock(actor):
+        idx = read_json(index_path, default={"versions": []})
+        version = len(idx["versions"]) + 1
+        vdir = out_dir / "versions" / f"v{version:02d}"
+        hashes = {}
         for name, doc in docs.items():
-            atomic_write_json(out_dir / name, doc)
-        series.ws.audit(actor, "registries.build", series.id, {"files": sorted(docs)})
-    return {"written": [str((out_dir / n).relative_to(series.ws.root)) for n in docs]}
+            atomic_write_json(out_dir / name, doc)            # latest copy, for reading
+            atomic_write_json(vdir / name, doc)               # immutable versioned copy
+            hashes[str((vdir / name).relative_to(series.ws.root))] = sha256_file(vdir / name)
+        idx["versions"].append({"version": version, "built_by": actor, "built_at": now(), "fingerprint": fingerprint,
+                                "file_hashes": hashes, "status": "candidate"})
+        series.ws.save_doc(index_path, idx, new=not index_path.exists())
+        series.ws.audit(actor, "registries.build", series.id, {"files": sorted(docs), "version": version})
+    return {"version": version, "status": "candidate",
+            "written": [str((out_dir / n).relative_to(series.ws.root)) for n in docs],
+            "versioned": sorted(hashes)}
+
+
+def approve_registries(series, version: int, actor: str) -> dict:
+    from .readiness import registry_fingerprint
+    actor = series.ws.require_role(actor, "approver")
+    index_path = series.dir / "registries" / "registries.json"
+    with series.ws.lock(actor):
+        idx = read_json(index_path, default={"versions": []})
+        if not 1 <= version <= len(idx["versions"]):
+            raise StudioError("NO_VERSION", f"No registries version {version}.")
+        v = idx["versions"][version - 1]
+        if v["fingerprint"] != registry_fingerprint(series):
+            raise StudioError("STALE", "Assets, profiles or heights changed after this version was built; run registry build.")
+        for rel, sha in v["file_hashes"].items():
+            p = series.ws.root / rel
+            if not p.exists() or sha256_file(p) != sha:
+                raise StudioError("TAMPERED", f"Registry file {rel} is missing or modified.")
+        for o in idx["versions"]:
+            if o["status"] == "approved":
+                o["status"] = "superseded"
+        v.update(status="approved", approved_by=actor, approved_at=now())
+        series.ws.save_doc(index_path, idx)
+        series.ws.audit(actor, "registries.approve", series.id, {"version": version})
+    return v

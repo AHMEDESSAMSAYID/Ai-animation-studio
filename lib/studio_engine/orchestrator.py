@@ -75,7 +75,12 @@ def next_step(ctx: dict) -> dict:
                 "next_actions": [f"series create --series {sid}"]}
     doc = s.doc()
     out["series"] = sid
+    from .readiness import PHASES, Readiness
+    rd = Readiness(s)
     cfgst = doc["config"]["status"]
+    if cfgst in ("none", "amendment_in_progress", "pending_approval"):
+        out["foundation"] = rd.phase() if doc["config"]["current_version"] is None else {"code": "A", **PHASES["A"],
+                                                                                          "note": "amendment in progress"}
     if cfgst in ("none", "amendment_in_progress"):
         nx = s.setup_next()
         cur = nx["current_section"]
@@ -91,6 +96,10 @@ def next_step(ctx: dict) -> dict:
         return {**out, "phase": "config_approval", "skill": "setup-wizard",
                 "missing": ["human approval of the compiled configuration"],
                 "next_actions": [f"show config v{doc['config']['candidate_version']}", "setup approve-config (human)"]}
+    # foundation phases B and C
+    foundation = rd.phase()
+    out["foundation"] = foundation
+    ev = rd.evaluate() if foundation["code"] in ("B", "C") else None
     # assets track
     reg = AssetRegistry(s)
     asset_todo = []
@@ -122,12 +131,36 @@ def next_step(ctx: dict) -> dict:
     if not epid:
         active = [e for e in eps if read_json(s.dir / "episodes" / e / "episode.json")["status"] != "complete"]
         epid = active[-1] if active else None
+    if not epid and foundation["code"] == "B":
+        nxt = ev["next"] or {}
+        out["blockers"].append({"production_locked": "Phase B incomplete: episode production stays locked until every "
+                                                      "required output exists and is approved (or excepted by an admin)."})
+        if foundation.get("regressed"):
+            out["blockers"].append({"readiness_regressed": "the library was approved before but a required output is no "
+                                                           "longer valid (e.g. identity change, changed file)"})
+        return {**out, "phase": "asset_library", "skill": nxt.get("skill", "character-management"), "episodes": eps,
+                "readiness": {"summary": ev["summary"], "next": nxt, "missing": ev["missing"][:40]},
+                "missing": ev["missing"][:40],
+                "next_actions": [f"{nxt.get('label_ar')}: {nxt.get('action')}" if nxt else "readiness plan",
+                                 "readiness plan (full list of done/missing outputs)",
+                                 "exceptions only with explicit admin approval: readiness except --check ID --reason R"]}
+    if not epid and foundation["code"] == "C":
+        out["pending_approvals"].append({"type": "production_readiness", "summary": ev["summary"],
+                                         "exceptions": ev["exceptions"]})
+        return {**out, "phase": "production_readiness", "skill": "production-management", "episodes": eps,
+                "readiness": {"summary": ev["summary"], "exceptions": ev["exceptions"]},
+                "missing": ["human approval of the Production Readiness Gate"],
+                "next_actions": ["present readiness status --all (every output, exceptions and reasons)",
+                                 "readiness approve (human approver)"]}
     if not epid:
         return {**out, "phase": "assets" if asset_todo else "episode_create",
                 "skill": out["parallel_tracks"][0]["skill"] if asset_todo else "creative-production",
                 "episodes": eps, "missing": [] if asset_todo else ["new episode ID and title"],
                 "next_actions": ["complete approved references (master first)"] * bool(asset_todo) + ["episode create --episode ID --title T"]}
     ep = Episode(s, epid)
+    if foundation["code"] != "P":
+        out.setdefault("warnings_foundation", []).append(
+            "the Production Readiness Gate is not currently satisfied; existing episodes stay pinned, new episodes are locked")
     st = ep.status()
     for e in st["stages"]:
         if e.get("awaiting_approval_version"):
@@ -143,6 +176,10 @@ def next_step(ctx: dict) -> dict:
             "stage": cur, "skill": cur["skill"] if cur else "production-management",
             "warnings": st["warnings"], "missing": cur["blockers"] if cur else [],
             "next_actions": _stage_actions(cur) if cur else ["episode complete — export verified"]}
+
+
+SECTION_IDS = {"identity", "audience_education", "visual_direction", "characters", "environments", "props", "voices",
+               "cinematography", "animation", "quality", "budget", "integration"}
 
 
 def _setup_actions(cur: dict) -> list[str]:
@@ -176,8 +213,23 @@ def _stage_actions(cur: dict) -> list[str]:
 def summary_ar(n: dict) -> str:
     phase_ar = {"workspace": "تهيئة مساحة العمل", "series_create": "إنشاء مسلسل جديد", "series_select": "اختيار المسلسل",
                 "setup": "معالج الإعداد الأولي", "config_compile": "توليد إعدادات المسلسل", "config_approval": "اعتماد إعدادات المسلسل",
-                "assets": "مراجع الشخصيات والأماكن", "episode_create": "إنشاء حلقة", "episode": "إنتاج الحلقة"}
-    lines = [f"المرحلة: {phase_ar.get(n.get('phase'), n.get('phase'))}"]
+                "assets": "مراجع الشخصيات والأماكن", "asset_library": "إنتاج مكتبة الأصول",
+                "production_readiness": "بوابة الجاهزية للإنتاج", "episode_create": "إنشاء حلقة", "episode": "إنتاج الحلقة"}
+    lines = []
+    f = n.get("foundation")
+    if f:
+        lines.append(f"مرحلة التأسيس: {f['label_ar']}")
+        if f["code"] == "A":
+            lines.append(f"الأقسام المعتمدة: {len(f.get('completed', []))} من {len(f.get('completed', [])) + len([m for m in f.get('missing', []) if m in SECTION_IDS])}")
+        elif f.get("summary"):
+            sm = f["summary"]
+            lines.append(f"المخرجات المكتملة: {sm['done']} · المستثناة: {sm['excepted']} · الناقصة: {sm['missing']} (من {sm['total']})")
+    lines.append(f"الخطوة الحالية: {phase_ar.get(n.get('phase'), n.get('phase'))}")
+    rd = n.get("readiness") or {}
+    if rd.get("next"):
+        lines.append(f"الخطوة التالية: {rd['next'].get('label_ar')} — {rd['next'].get('detail')}")
+    if n.get("missing") and n.get("phase") == "asset_library":
+        lines.append("أول الناقص: " + "، ".join(n["missing"][:5]))
     if n.get("section"):
         lines.append(f"القسم الحالي: {n['section']['label_ar']}")
     if n.get("stage"):

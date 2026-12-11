@@ -63,6 +63,8 @@ class Episode:
         if not cfg_doc["current_version"]:
             raise StudioError("PREREQUISITE", "The series configuration must be approved before creating episodes.")
         series.config()  # hash check
+        from .readiness import Readiness
+        Readiness(series).require_ready()  # Phase C gate: real, approved library + verified tools
         with series.ws.lock(actor):
             if ep.path.exists():
                 raise StudioError("ALREADY_EXISTS", f"Episode '{ep.id}' already exists; resume it instead.")

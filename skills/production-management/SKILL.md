@@ -4,6 +4,9 @@ description: "Production Management: status, blockers, next actions, approvals q
 ---
 # إدارة الإنتاج — Production Management
 
+- Foundation: `readiness phase` / `readiness plan` — report phase (A/B/C/production), completed outputs, missing
+  outputs, exceptions and the next step. The Production Readiness Gate (`readiness approve`) is a human decision
+  after showing `readiness status --all`.
 - `next --text` and `episode status`: summarise in Arabic — current stage, waiting approvals, blockers, warnings
   (pinned config/asset versions), shot progress (keyframe/video per shot).
 - Before revising, explain the impact: `episode revise` marks downstream stages stale; per-shot revision affects only

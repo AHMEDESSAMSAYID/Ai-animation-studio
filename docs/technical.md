@@ -47,6 +47,7 @@ docs/                  Arabic guides, technical docs, limitations, acceptance
 | `qc` | gate catalogue, video/audio spec checks, defect log, retry advice |
 | `handoff` | CapCut edit manifest (JSON + CSV + SRT + Arabic README), numbered media, optional FFmpeg preview |
 | `backup` | zip backups with hash manifest, verification, restore into empty folder only |
+| `readiness` | foundation phases A/B/C, Production Readiness Gate: per-asset/per-slot checks against approved files, hashes, identity versions and fingerprints (contact sheets, scale chart, lineup, registries), verified tools, admin exceptions with reasons, gate approval over a signed state hash; `episode create` calls `require_ready()` |
 | `orchestrator` | local context (`${CLAUDE_PLUGIN_DATA}/context.json`), `next` decision procedure, Arabic summary |
 | `cli` | argparse front end; JSON output; exit code 2 on refusal |
 
@@ -61,7 +62,11 @@ docs/                  Arabic guides, technical docs, limitations, acceptance
     setup/state.json               answers + history, section states
     config/series-config.vNNN.json immutable approved configurations (read-only, content hash)
     assets/<ASSET>.json            profile, identity, sources, slots/versions
-    registries/                    scale.json, capabilities.json, colour/material/lighting/proportion registries, charts/, sheets/
+    readiness.json                 exceptions (who/when/why), gate approval with signed state hash, history
+    registries/                    scale.json (charts + lineups, fingerprints, approvals), capabilities.json,
+                                   registries.json + versions/vNN/ (colour/material/lighting/proportion, hashed),
+                                   charts/, sheets/ (+ sheets/index.json)
+    media/capability_tests/        files returned by real capability tests (evidence for verification)
     episodes/<EP>/episode.json     stages, versions, approvals, asset pins, claims
     episodes/<EP>/stages/<stage>.vNNN.json   submitted drafts (read-only once approved)
     episodes/<EP>/shots/<SHOT>.json          card, card hash, keyframe/video versions
@@ -85,8 +90,16 @@ superseded; identity change → approved derivatives become needs_review.
 
 **Attempt:** requested | blocked → authorized → succeeded | failed; requested/blocked/authorized → cancelled.
 
+**Foundation:** A (setup sections → configuration approved) → B (asset library: every check of `readiness status`
+done or excepted) → C (gate signed by an approver over the current state hash) → production. Any regression
+(identity change, modified file, new height, stale chart/registries, new exception) leaves production: new episodes
+are refused (`NOT_READY`) until the library is complete again and the gate is re-signed. Existing episodes keep their
+pinned versions.
+
 ## 6. Paid execution gate (all must pass)
-1. Capability recorded; connector mode only if verified; mock only in test mode.
+1. Capability recorded; connector mode only if verified; mock only in test mode. Every non-mock production attempt
+   needs the provider **verified by a real capability test** (`purpose=capability_test`, authorised, returned a file;
+   `capability verify` refuses without it) or an admin exception `tool:PROVIDER`.
 2. Unit declared for the provider in the approved budget; matches the provider's recorded unit.
 3. Inputs approved (profile & master for references; approved shot list; keyframe before video; never regenerate an
    approved slot/output without an explicit revision).
