@@ -65,7 +65,24 @@ Slots: `master`, `view.front|back|left|right|front_3q|rear_3q|side`, `expr.neutr
 
 ## Scale & registries
 `scale measure --asset ID [--slot view.front --anatomical-top PX --eye-level PX --chin PX --shoulder-left PX --shoulder-right PX]` ·
-`scale set --asset ID --units U` · `scale approve --asset ID` · `scale chart` · `scale show` · `registry build`
+`scale set --asset ID --units U` · `scale approve --asset ID` · `scale chart` · `scale lineup [--slot view.front_3q]` ·
+`scale approve-chart --ver N` · `scale show` · `registry build` · `registry approve --ver N` · `registry show`
+
+## Foundation phases & Production Readiness Gate
+| Purpose | Command |
+|---|---|
+| Current phase (A config · B asset library · C readiness gate · P production) | `readiness phase` |
+| Ordered work plan: done / missing per group, next step | `readiness plan` |
+| Every check (add `--all` to include done ones) | `readiness status [--all]` |
+| Exception for one check (admin, reason required; `:ref:` checks become slot waivers) | `readiness except --check ID --reason R` |
+| Withdraw an exception | `readiness revoke --check ID --reason R` |
+| Exceptions recorded / in effect | `readiness exceptions` |
+| Sign the gate (human approver; only when nothing is missing) | `readiness approve [--note T]` |
+
+Check IDs: `config.approved`, `tool:PROVIDER`, `tool:ffmpeg`, `asset:ID:registered|integrity|sources|profile|master|sheet`,
+`asset:ID:ref:SLOT`, `scale:CHAR`, `scale.chart`, `scale.lineup`, `registries`. Never exceptable: `config.approved` and
+`…:registered|integrity|profile|master`. `episode create` is refused with `NOT_READY` until the gate is signed and
+still satisfied.
 
 ## Tools & capabilities
 `capability templates` · `capability record --provider P --mode connector|manual --tool-name EXACT --checks '<json>' --evidence T` ·
@@ -86,7 +103,7 @@ keyframes* → video* → post → final_qc → export (*per shot). Draft schema
 `shot revise --shot ID --kind K --reason R` · `shot split --shot ID --file new_cards.json --reason R`
 
 ## Generation attempts & cost
-`attempt request --provider P --purpose asset_reference|keyframe|video|audio --unit U [--estimate X] (--asset ID --slot S | --shot ID) [--model M --prompt T --refs a,b --diagnosis D --change C]` ·
+`attempt request --provider P --purpose asset_reference|keyframe|video|audio|capability_test --unit U [--estimate X] (--asset ID --slot S | --shot ID) [--model M --prompt T --refs a,b --diagnosis D --change C]` ·
 `attempt authorize --attempt ATT [--accept-unknown-cost] [--override-retry-reason R]` (named spend authoriser) ·
 `attempt prepare --attempt ATT` (manual handoff folder or verified connector call plan) ·
 `attempt result --attempt ATT --result succeeded|failed [--output F] [--actual X --unit U] [--failure-reason T --failure-category C]` ·
@@ -99,4 +116,4 @@ keyframes* → video* → post → final_qc → export (*per shot). Draft schema
 ## Common error codes
 `PREREQUISITE`, `INVALID_TRANSITION`, `NOT_PENDING`, `HUMAN_REQUIRED`, `FORBIDDEN`, `SCHEMA_INVALID`, `VALIDATION_FAILED`,
 `ALREADY_CONFIRMED`, `IDENTITY_LOCKED`, `MASTER_FIRST`, `GATE_BLOCKED`, `NOT_AUTHORIZED`, `UNIT_MISMATCH`, `LOCKED`, `CONFLICT`,
-`CLAIMED`, `TAMPERED`, `QC_FAILED`. Explain them to the employee in plain Arabic; never work around them.
+`CLAIMED`, `TAMPERED`, `QC_FAILED`, `NOT_READY`, `TEST_REQUIRED`, `STALE`, `NO_CHECK`. Explain them to the employee in plain Arabic; never work around them.

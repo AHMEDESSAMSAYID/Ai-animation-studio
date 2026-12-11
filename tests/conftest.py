@@ -147,3 +147,29 @@ def approve_master(st: Studio, aid: str, profile: dict, **png):
     v = st.run("asset", "add-version", "--asset", aid, "--slot", "master", "--file", img)
     st.run("asset", "approve", "--asset", aid, "--slot", "master", "--ver", v["version"])
     return img
+
+
+NANO_CHECKS = {"reference_image_input": True, "max_reference_images": 3, "generation_modes": ["image_to_image"],
+               "output_retrieval": "download", "native_resolution": "1024x1024", "usage_unit": "credits",
+               "error_handling": "error message shown"}
+
+
+def verify_provider(st: Studio, provider="nano_banana", mode="manual"):
+    """A real (here synthetic) authorised capability test, then verification with its evidence."""
+    st.run("capability", "record", "--provider", provider, "--mode", mode, "--checks", json.dumps(NANO_CHECKS),
+           "--evidence", "test fixture", *(["--tool-name", "mcp__example__generate"] if mode == "connector" else []))
+    att = st.run("attempt", "request", "--provider", provider, "--purpose", "capability_test", "--unit", "credits",
+                 "--prompt", "small test image", "--estimate", 1)
+    st.run("attempt", "authorize", "--attempt", att["id"])
+    out = figure_png(st.tmp / f"captest-{att['id']}.png")
+    st.run("attempt", "result", "--attempt", att["id"], "--result", "succeeded", "--output", out, "--actual", 1)
+    return st.run("capability", "verify", "--provider", provider, "--note", "test image returned and inspected")
+
+
+def make_production_ready(st: Studio, reason="test fixture: synthetic library"):
+    """Record admin exceptions for every exceptable open readiness check, then approve the gate."""
+    ev = st.run("readiness", "status")
+    for c in ev["checks"]:
+        if c["status"] == "missing":
+            st.run("readiness", "except", "--check", c["id"], "--reason", reason)
+    return st.run("readiness", "approve", "--note", "test")

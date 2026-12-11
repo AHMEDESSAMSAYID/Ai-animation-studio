@@ -11,6 +11,11 @@ description: "Prop Management: recurring props with stable IDs, reference views,
   a character must match hand size).
 - Shot cards reference props as `PROP/master@vN` (or a state slot) and declare the state in `props[].state`.
 
+## Readiness (Phase B)
+Every recurring item of the approved roster needs: imported originals (or an admin exception), approved profile,
+approved master, every reference slot approved or waived with a reason, and a current contact sheet
+(`asset sheet --asset ID`). `readiness plan` shows what is missing; episodes stay locked until the gate passes.
+
 ## Common rules
 Engine: `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/studio.py"` — exact commands in `${CLAUDE_PLUGIN_ROOT}/references/engine-cli.md`. Always run `next` or the relevant `status`
 first; the engine's state is the only source of truth (never conversation memory). Speak Arabic with the employee;

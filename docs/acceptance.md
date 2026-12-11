@@ -47,6 +47,8 @@ Run: `python3 -m pytest tests -q` → 78 passed (this release).
 3. Discover the real image/video tools; record capabilities; run ONE small authorised generation per provider;
    verify capabilities with evidence.
 4. Build one character's full reference set and the scale chart; review identity lock behaviour.
+4b. Complete Phase B for the real roster (or record admin exceptions with reasons); confirm `episode create` is
+    refused before `readiness approve` and allowed after; change a master identity and confirm production relocks.
 5. Produce a 60–90 second pilot episode end to end; both employees work on different stages simultaneously.
 6. Import the handoff into CapCut; export; pass final QC and export verification.
 7. Restore a backup into an empty folder and open it.

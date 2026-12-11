@@ -5,7 +5,7 @@ import subprocess
 
 import pytest
 
-from conftest import ENV_PROFILE, PROFILE, PROP_PROFILE, approve_master, figure_png
+from conftest import ENV_PROFILE, PROFILE, PROP_PROFILE, approve_master, figure_png, make_production_ready
 
 FFMPEG = shutil.which("ffmpeg")
 needs_ffmpeg = pytest.mark.skipif(not FFMPEG, reason="ffmpeg not installed")
@@ -33,6 +33,17 @@ def approve_all_masters(st):
     approve_master(st, "PROP_1", PROP_PROFILE, w=60, h=60, body_top=5, body_bottom=55)
 
 
+def ensure_ready(st):
+    """Masters are mandatory for the readiness gate; everything else is excepted in these synthetic tests."""
+    if st.run("readiness", "phase")["code"] == "P":
+        return
+    for aid in ("CHAR_A", "CHAR_B", "ENV_1", "PROP_1"):
+        if not st.run("asset", "show", "--asset", aid)["slots"]["master"]["approved_version"]:
+            approve_all_masters(st)
+            break
+    make_production_ready(st)
+
+
 def card(sid, order, dur, line=None, **over):
     c = {"id": sid, "episode_id": "EP01", "scene_id": "SC01", "order": order, "duration_seconds": dur,
          "characters": [{"id": "CHAR_A", "ref": "CHAR_A/master@v1"}],
@@ -55,6 +66,7 @@ def submit(st, stage, data, ep="EP01"):
 
 
 def to_shot_list(st, ep="EP01"):
+    ensure_ready(st)
     st.run("episode", "create", "--title", "Placeholder Episode", episode=ep)
     submit(st, "brief", {"title": "t", "objective": "OBJ-1", "learning_outcome": "lo", "target_duration_seconds": 8,
                          "premise": "p", "characters": ["CHAR_A"], "environments": ["ENV_1"]}, ep)

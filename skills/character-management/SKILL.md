@@ -29,11 +29,21 @@ Read `${CLAUDE_PLUGIN_ROOT}/references/identity-lock.md` and `${CLAUDE_PLUGIN_RO
   slots. Upscaled files: `--upscaled-from WxH` (native resolution recorded honestly).
 - `asset sheet --asset ID` assembles contact sheets from approved individual images only.
 
+## 3b. Library outputs are mandatory (Phase B)
+The Production Readiness Gate checks, per character: imported originals, approved profile, approved master, every
+slot of the reference set approved (or waived by an admin with a reason), and a contact sheet matching the current
+approvals. `readiness plan` lists what is still missing, in order. Originals in WebP/JPEG: keep the original as a
+source; the master must be a lossless PNG (`media` conversion without pixel changes, `--origin source_reference`).
+Cleanup of artifacts is a separate `--change-kind cosmetic` version shown side by side with the original.
+
 ## 4. Cross-character consistency
 - Measure on the approved front view: `scale measure` (give `--anatomical-top` when hats/leaves extend the silhouette;
   `--eye-level`, `--chin`, shoulders when visible). Propose heights relative to the anchor (=100) with `scale set`;
   get each approved (`scale approve`). Then `scale chart` (programmatic, uniform scale, common ground line) and
   `registry build` (colour bible with estimated swatches, material guide, lighting guide, proportion registry).
+- Character Lineup: `scale lineup --slot view.front_3q` (same uniform-scale rule, another approved view).
+- Show chart, lineup and registries to the employee; approve only on explicit approval: `scale approve-chart --ver N`,
+  `registry approve --ver N`. Any later height/master/profile change makes them stale; rebuild and re-approve.
 - Never rely on an AI group image for heights; never stretch one axis.
 
 ## Common rules

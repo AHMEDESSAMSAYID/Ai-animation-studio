@@ -61,6 +61,18 @@ def contact_sheet(series, aid: str, actor: str, group: str | None = None, cell: 
         canvas.save(png)
     except ImportError:
         pass
+    if group is None:
+        from .util import read_json, sha256_file
+        idx_path = out_dir / "index.json"
+        files = [svg_path] + ([png] if png else [])
+        with series.ws.lock(actor):
+            idx = read_json(idx_path, default={"assets": {}})
+            idx["assets"].setdefault(aid, []).append({
+                "svg": str(svg_path.relative_to(series.ws.root)), "png": str(png.relative_to(series.ws.root)) if png else None,
+                "items": sorted(f"{aid}/{n}@v{v['version']}" for n, v, _ in items),
+                "identity_version": a["identity"]["version"], "created_by": actor, "created_at": now(),
+                "file_hashes": {str(f.relative_to(series.ws.root)): sha256_file(f) for f in files}})
+            series.ws.save_doc(idx_path, idx, new=not idx_path.exists())
     series.ws.audit(actor, "asset.contact_sheet", f"{series.id}/{aid}", {"file": svg_path.name})
     return {"svg": str(svg_path), "png": str(png) if png else None, "items": [f"{aid}/{n}@v{v['version']}" for n, v, _ in items],
             "created_at": now()}

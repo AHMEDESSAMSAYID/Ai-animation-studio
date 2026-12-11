@@ -11,6 +11,14 @@ def templates() -> dict:
     return load_plugin_json("integrations/providers.json")["providers"]
 
 
+def needs_live_test(provider: str, rec: dict) -> bool:
+    """Generation providers (image, video, voice, unknown) must prove themselves with a real test before they
+    count as verified. Local tools and manual-only editing tools do not generate anything."""
+    if provider == "mock" or rec.get("mode") == "local_tool":
+        return False
+    return templates().get(provider, {}).get("kind", "other") not in ("edit", "media")
+
+
 class Capabilities:
     def __init__(self, series):
         self.series = series
@@ -67,7 +75,19 @@ class Capabilities:
             if missing:
                 raise StudioError("INCOMPLETE", f"Verification needs observed values for {sorted(set(missing))}",
                                   missing=sorted(set(missing)))
-            p.update(verified=True, verified_by=actor, verified_at=now(), verification_note=note)
+            evidence = None
+            if needs_live_test(provider, p):
+                from .costs import Ledger
+                tests = [a for a in Ledger(self.series).list()
+                         if a["provider"] == provider and a["purpose"] == "capability_test" and a["status"] == "succeeded"
+                         and (a.get("output") or {}).get("file") and a.get("mode") == p["mode"]]
+                if not tests:
+                    raise StudioError("TEST_REQUIRED",
+                                      f"'{provider}' can only be verified after a real, authorised capability test in "
+                                      f"{p['mode']} mode returned a file (attempt request --purpose capability_test).")
+                evidence = {"attempt": tests[-1]["id"], "file": tests[-1]["output"]["file"],
+                            "sha256": tests[-1]["output"].get("sha256")}
+            p.update(verified=True, verified_by=actor, verified_at=now(), verification_note=note, test_evidence=evidence)
             self._save(d)
             self.ws.audit(actor, "capability.verify", f"{self.series.id}/{provider}", {"note": note})
         return p

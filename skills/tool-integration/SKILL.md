@@ -10,8 +10,12 @@ description: "Tool Integration Layer: discover the real tools/connectors availab
 2. Checks per provider are listed in `capability templates` (reference input, max references, modes, output
    retrieval, native resolution, durations, models, usage unit, error handling). Fill only observed values; unknown
    stays null.
-3. **Verification** needs a real, explicitly authorised small test in the user's environment (attempt flow), then an
-   admin runs `capability verify` with the evidence. Never mark verified from documentation alone.
+3. **Verification** needs a real, explicitly authorised small test in the user's environment:
+   `attempt request --purpose capability_test --provider P --unit U --estimate X --prompt T` → `attempt authorize`
+   → run it with the tool → `attempt result --result succeeded --output FILE`. Only then can an admin run
+   `capability verify`; the engine refuses (`TEST_REQUIRED`) without a returned file. Capability tests may run
+   during the integration section (budget and quality approved). Unverified providers cannot be used for any
+   production generation (`provider_verified` gate). Never mark verified from documentation alone.
 4. Connector mode is refused by the engine until verified; manual handoff always works.
 5. `capability detect-local` records FFmpeg/FFprobe. CapCut Desktop is manual-only (edit manifest handoff).
 6. Never invent endpoints, model names, parameter names, prices or authentication. Never store keys in the workspace.

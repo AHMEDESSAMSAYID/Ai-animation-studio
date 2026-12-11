@@ -8,7 +8,8 @@ Read `${CLAUDE_PLUGIN_ROOT}/knowledge/prompting.md`.
 
 ## Before any generation
 1. Inputs approved: master (for derivatives), approved shot list (for keyframes). `asset missing` / `shot list`.
-2. Capability recorded (and verified for connector mode): `capability show`.
+2. Provider verified by a real capability test (`capability show` → `verified: true`, with `test_evidence`). The
+   engine blocks every production attempt for an unverified provider. A prepared prompt is not an output.
 3. Prompt: for keyframes use `shot prompt --shot ID --kind keyframe` (deterministic, from the approved Shot Card);
    refine wording only, never add content that is not in the card. For references, describe the view/expression/pose
    and attach the approved master (+ relevant views) as references.

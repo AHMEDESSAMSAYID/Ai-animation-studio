@@ -32,8 +32,14 @@ Use `setup reopen --section S --reason R`; dependants need `setup reapprove`. A 
 compiled; existing episodes stay pinned to their version.
 
 ## Characters / environments / props sections
-Only the roster (IDs, names, roles) is needed here; approving the section registers each as an asset. Detailed
-profiles and references are handled afterwards by character-, environment- and prop-management.
+Only the roster (IDs, names, roles) is needed here; approving the section registers each as an asset. Approving the
+section does **not** mean the library exists: profiles, masters, all reference images, scale, chart, lineup and
+registries are produced in **Phase B** right after the configuration is approved, and episode production stays locked
+until the Production Readiness Gate (Phase C) passes. Tell the employee this when the section is approved.
+
+## After the configuration is approved
+`setup approve-config` returns `next_phase` (Phase B). Do not stop: hand over to the studio orchestrator and start
+the first item of `readiness plan`.
 
 ## Common rules
 Engine: `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/studio.py"` — exact commands in `${CLAUDE_PLUGIN_ROOT}/references/engine-cli.md`. Always run `next` or the relevant `status`

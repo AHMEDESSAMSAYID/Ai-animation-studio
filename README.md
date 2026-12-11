@@ -7,7 +7,7 @@ A private, reusable Claude plugin that runs AI-assisted cartoon production — f
 episode delivery — through an Arabic-first, approval-gated workflow. It contains **no series-specific data**: every
 series is configured by the employees through the first-run Setup Wizard.
 
-**Status: release candidate `1.0.0-rc.2`. Not production-ready** until the live acceptance tests in
+**Status: release candidate `1.1.0-rc.1`. Not production-ready** until the live acceptance tests in
 [docs/acceptance.md](docs/acceptance.md) pass in the real Claude environment.
 
 ## Install
@@ -27,7 +27,10 @@ Full Arabic guide: [docs/ar/installation.md](docs/ar/installation.md).
 
 Talk to Claude normally — e.g. «ابدأ مسلسلاً جديداً», «أكمل الإعداد», «أنشئ حلقة جديدة», «ما الوضع الحالي؟»,
 «اعتمد هذه المرحلة», «كم تبقى من الميزانية؟». The `studio` Skill (Master Orchestrator) reads the stored state, asks only
-for missing information and routes to the right specialised Skill. Employee guide:
+for missing information and routes to the right specialised Skill. The foundation runs in three phases —
+**A** Series Configuration, **B** Asset Library Production (starts automatically after the configuration is approved),
+**C** Production Readiness Gate — and episode production stays locked until the engine has verified that every
+required asset output really exists and is approved. Employee guide:
 [docs/ar/operating-guide.md](docs/ar/operating-guide.md).
 
 ## How it works

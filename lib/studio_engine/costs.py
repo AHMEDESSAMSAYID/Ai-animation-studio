@@ -13,10 +13,10 @@ import pathlib
 
 from .assets import AssetRegistry
 from .capabilities import Capabilities
-from .util import (StudioError, append_jsonl, atomic_write_json, check_actor, month_key, now, read_json,
-                   read_jsonl, sha256_json)
+from .util import (StudioError, append_jsonl, atomic_write_json, check_actor, make_readonly, month_key, now,
+                   read_json, read_jsonl, sha256_file, sha256_json)
 
-PURPOSES = ("asset_reference", "keyframe", "video", "audio")
+PURPOSES = ("asset_reference", "keyframe", "video", "audio", "capability_test")
 OPEN = ("requested", "authorized", "executing")
 FAILURE_CATEGORIES = ("provider_error", "timeout", "content_policy", "invalid_output", "quality_reject",
                       "identity_drift", "motion_defect", "continuity_defect", "other")
@@ -89,7 +89,7 @@ class Ledger:
         def add(name, ok, detail):
             checks.append({"check": name, "ok": bool(ok), "detail": detail})
         series = self.series
-        cfg = series.config()["sections"]
+        cfg = self._cfg(att["purpose"])
         test_mode = bool(cfg["integration"].get("test_mode")) or os.environ.get("STUDIO_TEST_MODE") == "1"
         # 1. capability
         caps = Capabilities(series).get(att["provider"])
@@ -105,6 +105,15 @@ class Ledger:
             if cu and cu != att["unit"]:
                 add("unit", False, f"unit '{att['unit']}' differs from provider unit '{cu}'")
         att["mode"] = "mock" if att["provider"] == "mock" else (caps or {}).get("mode", "unknown")
+        # 1b. real generation needs a provider proven by a real, authorised test (capability_test)
+        if att["provider"] != "mock" and att["purpose"] != "capability_test" and caps:
+            from .readiness import Readiness
+            excepted = f"tool:{att['provider']}" in Readiness(series).doc()["exceptions"]
+            add("provider_verified", caps.get("verified") or excepted,
+                f"'{att['provider']}' verified by a real test" if caps.get("verified") else
+                f"'{att['provider']}' used under a recorded exception" if excepted else
+                f"'{att['provider']}' has not been verified by a real test: run a capability_test attempt, then "
+                "capability verify (prepared prompts alone are not generated outputs)")
         # 2. unit declared in budget
         declared = {(u["provider"], u["unit"]) for u in cfg["budget"]["usage_units"]}
         if att["provider"] != "mock":
@@ -145,8 +154,28 @@ class Ledger:
             add("budget:monthly", False, f"no approved monthly budget for unit '{att['unit']}'")
         return checks
 
+    def _cfg(self, purpose: str) -> dict:
+        """Approved configuration. A capability test may run before the configuration is approved (during the
+        integration section), using the already-approved budget and quality sections."""
+        try:
+            return self.series.config()["sections"]
+        except StudioError as e:
+            if e.code != "NO_CONFIG" or purpose != "capability_test":
+                raise
+        state = self.series.setup()
+        need = [k for k in ("budget", "quality") if state["sections"][k]["status"] != "approved"]
+        if need:
+            raise StudioError("PREREQUISITE", f"Approve setup sections {need} before running a capability test.")
+        from .series import SATISFIED
+        sec = lambda k: {f: a["value"] for f, a in state["answers"][k].items() if a["status"] in SATISFIED}
+        return {"budget": sec("budget"), "quality": sec("quality"), "integration": sec("integration")}
+
     def _inputs_ok(self, att: dict) -> tuple[bool, str, str]:
         t = att["target"]
+        if att["purpose"] == "capability_test":
+            for r in att["input_refs"]:
+                AssetRegistry(self.series).resolve_ref(r, require_approved=False)
+            return True, "capability test (no production target)", f"captest:{att['provider']}"
         reg = AssetRegistry(self.series)
         try:
             for r in att["input_refs"]:
@@ -229,7 +258,7 @@ class Ledger:
     def authorize(self, att_id: str, actor: str, *, accept_unknown_cost: bool = False,
                   override_retry_limit_reason: str | None = None) -> dict:
         actor = self.ws.require_role(actor, "spender")
-        cfg = self.series.config()["sections"]
+        cfg = self._cfg(self.get(att_id)["purpose"])
         if actor not in cfg["budget"]["spend_authorizers"]:
             raise StudioError("FORBIDDEN", f"'{actor}' is not an approved spend authoriser for this series.")
         with self.ws.lock(actor):
@@ -304,6 +333,25 @@ class Ledger:
             rec = Shots(Episode(self.series, t["episode"])).add_output(t["shot"], att["purpose"], file, actor,
                                                                         attempt_id=att["id"], mock=mock)
             return {"kind": att["purpose"], "shot": t["shot"], "version": rec["version"], "qc": rec["technical_qc"]["status"]}
+        if att["purpose"] == "capability_test":
+            from .media import inspect_image
+            src = pathlib.Path(file).expanduser().resolve()
+            if not src.exists() or src.stat().st_size == 0:
+                raise StudioError("OUTPUT_REQUIRED", "The capability test must return the real generated file.")
+            dest = self.series.dir / "media" / "capability_tests" / f"{att['id']}{src.suffix.lower()}"
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            import shutil
+            shutil.copy2(src, dest)
+            make_readonly(dest)
+            info = {}
+            if src.suffix.lower() in (".png", ".jpg", ".jpeg", ".webp"):
+                try:
+                    ii = inspect_image(dest)
+                    info = {k: ii.get(k) for k in ("format", "width", "height", "integrity")}
+                except StudioError:
+                    info = {"integrity": "unreadable"}
+            return {"kind": "capability_test", "file": str(dest.relative_to(self.ws.root)), "sha256": sha256_file(dest),
+                    **info}
         return {"kind": "file", "path": str(pathlib.Path(file).resolve())}
 
     def mark_output_decision(self, att_id: str, decision: str, actor: str) -> dict:
