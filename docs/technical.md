@@ -66,7 +66,7 @@ docs/                  Arabic guides, technical docs, limitations, acceptance
     episodes/<EP>/stages/<stage>.vNNN.json   submitted drafts (read-only once approved)
     episodes/<EP>/shots/<SHOT>.json          card, card hash, keyframe/video versions
     ledger/attempts/ATT-*.json, ledger/events.jsonl, ledger/defects.jsonl
-    media/                         sources, versions, episode media, handoff packages (never in Git)
+    media/                         sources, versions, episode media, handoff packages (never in the plugin repo; in Git-sync mode shared through Git LFS)
 ```
 
 ## 5. State machines
