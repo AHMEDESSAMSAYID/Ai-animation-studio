@@ -40,4 +40,13 @@
     good is still the human approver's visual judgement.
 16. **Character Lineup** scales each image so its silhouette height equals the approved silhouette units; views
     with strong perspective (e.g. 3/4 with foreshortening) may differ slightly from the front measurement.
-
+17. **Browser mode (Claude in Chrome) is untested live.** The engine prepares the browser plan and enforces the file
+    and budget rules; the clicks are done by Claude with the Claude in Chrome tools, which were not available in the
+    development environment. Provider sites change their layout; record capabilities from what is actually seen.
+    Sign-in and CAPTCHA always need the employee. Uploads are limited to 10 MB per upload by Claude in Chrome.
+    Anthropic's docs do not say where Chrome downloads land or whether the Desktop app's Code tab can use the
+    extension (Cowork can); the engine therefore collects from Downloads/Desktop (also OneDrive variants, or
+    `STUDIO_WATCH_DIRS` / `settings.files.watch_dirs`).
+18. **One project folder** is enforced for every file the engine uses and for downloads it collects (moved, hash
+    checked, logged). It cannot stop another program from saving elsewhere; `next` reports media that appeared in the
+    watched folders while a generation attempt is open. Only the top level of the watched folders is scanned.

@@ -69,6 +69,61 @@ class ManualHandoffAdapter(BaseAdapter):
                 "instructions_file": str(out / "README_ar.md")}
 
 
+class BrowserAdapter(BaseAdapter):
+    """Claude itself runs the provider's website in the employee's Chrome (Claude in Chrome): opens it, uploads the
+    approved references, pastes the prompt, generates, downloads, then moves the download into the project folder.
+    The employee does no manual step except signing in to the provider once (Claude never handles passwords)."""
+    mode = "browser"
+    MAX_UPLOAD_BYTES = 10 * 1024 * 1024  # Claude in Chrome upload limit per upload (Anthropic docs)
+
+    def prepare(self, att, references, negative):
+        cap = Capabilities(self.series).get(att["provider"])
+        if not cap or cap["mode"] != "browser":
+            raise StudioError("NOT_RECORDED", f"No browser-mode capability recorded for '{att['provider']}'.")
+        if not cap.get("verified") and att["purpose"] != "capability_test":
+            raise StudioError("NOT_VERIFIED", f"Browser use of '{att['provider']}' is not verified yet: run a capability_test first.")
+        out = self.series.dir / "media" / "handoff" / "attempts" / att["id"]
+        out.mkdir(parents=True, exist_ok=True)
+        atomic_write_text(out / "prompt.txt", att["prompt"] or "")
+        atomic_write_text(out / "negative.txt", "\n".join(negative))
+        refs, warnings = [], []
+        for i, r in enumerate(references, 1):
+            src = pathlib.Path(r["path"])
+            if not src.exists():
+                raise StudioError("FILE_MISSING", f"Reference file missing: {src}")
+            if src.stat().st_size > self.MAX_UPLOAD_BYTES:
+                warnings.append(f"{src.name} is over 10 MB: upload a WebP/JPEG derivative made from the approved file, "
+                                "or the upload will be refused")
+            refs.append({"order": i, "ref": r["ref"], "path": str(src)})
+        ws_root = self.series.ws.root
+        checks = cap["checks"]
+        plan = {
+            "mode": "browser", "browser_tool": cap.get("tool_name") or checks.get("browser_tool"),
+            "start_url": checks.get("start_url"), "model": att.get("model"),
+            "settings": {k: checks[k] for k in ("models", "durations_seconds", "resolutions", "aspect_ratios") if k in checks},
+            "prompt": att["prompt"], "prompt_file": str(out / "prompt.txt"), "negative": negative,
+            "references": refs, "project_folder": str(ws_root),
+            "steps": [
+                "Use only the browser tool named in browser_tool (Claude in Chrome), in a new tab.",
+                "Open start_url. If a sign-in page appears, stop and ask the employee to sign in themselves; never type or ask for passwords.",
+                "Choose the recorded model/settings; do not raise paid quality beyond what was authorised.",
+                "Upload the reference files in order (file input on the page).",
+                "Paste the prompt exactly as given (and the negative constraints if the site has a field for them).",
+                "Read the cost the site shows before generating. If it is higher than the authorised estimate, stop and ask.",
+                "Generate once. Wait for the result; do not regenerate or pick 'more variations' (each is a new attempt).",
+                "Download the original-quality file(s) with the site's download button.",
+                f"Run `files collect --attempt {att['id']}` to move the download(s) into the project folder; never leave "
+                "files in Downloads or on the Desktop.",
+                "Record the result: `attempt result --attempt ID --result succeeded --output <collected path> "
+                "--actual <credits shown> --unit <unit>` (leave --actual out if the site did not show it), or "
+                "--result failed with the exact error text shown on the page.",
+            ],
+            "warnings": warnings,
+        }
+        atomic_write_json(out / "browser_plan.json", plan)
+        return plan
+
+
 class ConnectorAdapter(BaseAdapter):
     mode = "connector"
 
@@ -111,4 +166,6 @@ def adapter_for(series, att: dict) -> BaseAdapter:
     cap = Capabilities(series).get(att["provider"])
     if cap and cap["mode"] == "connector" and cap.get("verified"):
         return ConnectorAdapter(series)
+    if cap and cap["mode"] == "browser":
+        return BrowserAdapter(series)
     return ManualHandoffAdapter(series)

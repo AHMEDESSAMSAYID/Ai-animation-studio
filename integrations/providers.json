@@ -1,33 +1,141 @@
 {
   "version": 1,
-  "note": "Templates only. Nothing here is verified. Real capabilities are discovered in the user's Claude environment and recorded per series with evidence.",
+  "note": "Templates only. Nothing here is verified. Real capabilities are discovered in the user's Claude environment and recorded per series with evidence. 'browser' mode = Claude operates the provider's own website in the employee's Chrome through Claude in Chrome; start URLs are hints to confirm on first use.",
   "providers": {
     "nano_banana": {
       "kind": "image",
       "label_ar": "نانو بنانا (توليد الصور)",
-      "allowed_modes": ["connector", "manual"],
-      "required_checks": ["tool_name", "reference_image_input", "max_reference_images", "generation_modes", "output_retrieval", "native_resolution", "usage_unit", "error_handling"],
-      "manual_handoff": "Employee runs the prepared prompt with the listed reference files in the provider's own interface, then gives the downloaded file back to Claude."
+      "allowed_modes": [
+        "browser",
+        "connector",
+        "manual"
+      ],
+      "required_checks": [
+        "tool_name",
+        "reference_image_input",
+        "max_reference_images",
+        "generation_modes",
+        "output_retrieval",
+        "native_resolution",
+        "usage_unit",
+        "error_handling"
+      ],
+      "manual_handoff": "Employee runs the prepared prompt with the listed reference files in the provider's own interface, then gives the downloaded file back to Claude.",
+      "browser_checks": [
+        "browser_tool",
+        "start_url",
+        "signed_in",
+        "reference_image_upload",
+        "generation_modes",
+        "download_method",
+        "native_resolution",
+        "usage_unit",
+        "error_handling"
+      ],
+      "start_url_hints": [
+        "https://gemini.google.com/app",
+        "https://labs.google/fx/tools/flow"
+      ]
     },
     "dreamina": {
       "kind": "video",
       "label_ar": "دريمينا (توليد الفيديو)",
-      "allowed_modes": ["connector", "manual"],
-      "required_checks": ["tool_name", "models", "reference_image_input", "start_end_frame_support", "multi_reference_support", "durations_seconds", "resolutions", "output_retrieval", "usage_unit", "error_handling"],
-      "manual_handoff": "Employee uploads the approved keyframe(s), pastes the prepared prompt, selects the recorded model/duration, and returns the downloaded clip."
+      "allowed_modes": [
+        "browser",
+        "connector",
+        "manual"
+      ],
+      "required_checks": [
+        "tool_name",
+        "models",
+        "reference_image_input",
+        "start_end_frame_support",
+        "multi_reference_support",
+        "durations_seconds",
+        "resolutions",
+        "output_retrieval",
+        "usage_unit",
+        "error_handling"
+      ],
+      "manual_handoff": "Employee uploads the approved keyframe(s), pastes the prepared prompt, selects the recorded model/duration, and returns the downloaded clip.",
+      "browser_checks": [
+        "browser_tool",
+        "start_url",
+        "signed_in",
+        "reference_image_upload",
+        "generation_modes",
+        "download_method",
+        "native_resolution",
+        "usage_unit",
+        "error_handling",
+        "durations_seconds",
+        "start_end_frame_support"
+      ],
+      "start_url_hints": [
+        "https://dreamina.capcut.com"
+      ]
+    },
+    "google_flow": {
+      "kind": "video",
+      "label_ar": "جوجل فلو (توليد الفيديو والصور)",
+      "allowed_modes": [
+        "browser",
+        "connector",
+        "manual"
+      ],
+      "required_checks": [
+        "tool_name",
+        "models",
+        "reference_image_input",
+        "start_end_frame_support",
+        "durations_seconds",
+        "resolutions",
+        "output_retrieval",
+        "usage_unit",
+        "error_handling"
+      ],
+      "browser_checks": [
+        "browser_tool",
+        "start_url",
+        "signed_in",
+        "reference_image_upload",
+        "generation_modes",
+        "download_method",
+        "native_resolution",
+        "usage_unit",
+        "error_handling",
+        "models",
+        "durations_seconds",
+        "start_end_frame_support"
+      ],
+      "start_url_hints": [
+        "https://labs.google/fx/tools/flow"
+      ],
+      "manual_handoff": "Employee uploads the approved keyframe(s) in Flow, pastes the prepared prompt, selects the recorded model and settings, and returns the downloaded clip."
     },
     "capcut_desktop": {
       "kind": "edit",
       "label_ar": "كاب كت ديسكتوب (المونتاج)",
-      "allowed_modes": ["manual"],
-      "required_checks": ["import_formats", "project_frame_rate", "export_presets"],
+      "allowed_modes": [
+        "manual"
+      ],
+      "required_checks": [
+        "import_formats",
+        "project_frame_rate",
+        "export_presets"
+      ],
       "manual_handoff": "Ordered edit manifest, subtitles and numbered media folder are imported manually. No project automation is assumed."
     },
     "ffmpeg": {
       "kind": "media",
       "label_ar": "FFmpeg / FFprobe",
-      "allowed_modes": ["local_tool"],
-      "required_checks": ["ffmpeg", "ffprobe"],
+      "allowed_modes": [
+        "local_tool"
+      ],
+      "required_checks": [
+        "ffmpeg",
+        "ffprobe"
+      ],
       "manual_handoff": "Install FFmpeg; technical video/audio validation is unavailable without it."
     }
   }

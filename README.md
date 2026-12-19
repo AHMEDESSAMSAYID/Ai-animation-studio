@@ -7,7 +7,7 @@ A private, reusable Claude plugin that runs AI-assisted cartoon production — f
 episode delivery — through an Arabic-first, approval-gated workflow. It contains **no series-specific data**: every
 series is configured by the employees through the first-run Setup Wizard.
 
-**Status: release candidate `1.1.0-rc.1`. Not production-ready** until the live acceptance tests in
+**Status: release candidate `1.2.0-rc.1`. Not production-ready** until the live acceptance tests in
 [docs/acceptance.md](docs/acceptance.md) pass in the real Claude environment.
 
 ## Install

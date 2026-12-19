@@ -33,6 +33,7 @@ GITIGNORE = """# MA Ocean Animation Studio: local-only files (never shared)
 .tmp-*
 **/.tmp-*
 backups/
+inbox/
 """
 LFS_PATTERNS = ["*.png", "*.jpg", "*.jpeg", "*.webp", "*.gif", "*.tif", "*.tiff", "*.psd",
                 "*.mp4", "*.mov", "*.mkv", "*.webm", "*.wav", "*.mp3", "*.aac", "*.m4a", "*.flac", "*.ogg",

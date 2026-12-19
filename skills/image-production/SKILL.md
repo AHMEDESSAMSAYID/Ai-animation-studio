@@ -1,6 +1,6 @@
 ---
 name: image-production
-description: "Image Production: generate or import reference images and per-shot keyframes from approved inputs with Nano Banana (or the verified image tool), through budget-authorised attempts or manual handoff; never regenerate approved images."
+description: "Image Production: generate or import reference images and per-shot keyframes from approved inputs with Nano Banana / Google Flow (operated by Claude in Chrome, or the verified tool), through budget-authorised attempts; never regenerate approved images."
 ---
 # إنتاج الصور — Image Production
 
@@ -16,7 +16,13 @@ Read `${CLAUDE_PLUGIN_ROOT}/knowledge/prompting.md`.
 4. `attempt request` with provider, model, unit and estimate (or no estimate = unknown). Show the gate result.
 5. Ask the named spend authoriser for explicit authorisation → `attempt authorize`. Unknown cost requires explicit
    acceptance (`--accept-unknown-cost`).
-6. `attempt prepare`: connector plan (call exactly the verified tool) or manual handoff folder (Arabic instructions).
+6. `attempt prepare`: in **browser mode** it returns the plan you execute yourself with Claude in Chrome
+   (start_url, settings, ordered reference files, prompt, steps). Follow it exactly: new tab → sign-in check (the
+   employee signs in; never passwords) → settings → upload references → paste prompt → check the cost shown against
+   the authorised estimate (stop and ask if higher) → generate once → download original quality →
+   `files collect --attempt ATT` → `attempt result --output <collected path>`. Other modes: connector plan (call
+   exactly the verified tool) or manual handoff folder (only when the browser cannot be used).
+   Never leave a downloaded file outside the project folder.
 
 ## After generation
 - `attempt result` with the downloaded file, actual usage as shown by the provider (omit if unknown — never guess 0),

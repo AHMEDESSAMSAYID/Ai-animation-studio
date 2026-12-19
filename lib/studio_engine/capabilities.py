@@ -45,6 +45,11 @@ class Capabilities:
         tpl = templates().get(provider)
         if tpl and mode not in tpl["allowed_modes"]:
             raise StudioError("MODE_NOT_ALLOWED", f"{provider} supports modes {tpl['allowed_modes']} only.")
+        if mode == "browser":
+            tool_name = tool_name or checks.get("browser_tool")
+            if not tool_name or not checks.get("start_url"):
+                raise StudioError("BROWSER_DETAILS_REQUIRED", "Browser mode needs the browser tool actually available in "
+                                  "this session (e.g. claude-in-chrome) and the provider's start_url as observed.")
         if mode == "connector" and not tool_name:
             raise StudioError("TOOL_NAME_REQUIRED", "Connector mode needs the exact tool name discovered in this environment.")
         if not evidence:
@@ -68,10 +73,14 @@ class Capabilities:
             if not p:
                 raise StudioError("NOT_RECORDED", f"No capabilities recorded for '{provider}'.")
             tpl = templates().get(provider, {"required_checks": []})
-            needed = tpl["required_checks"] if p["mode"] == "connector" else [c for c in tpl["required_checks"] if c != "tool_name"]
+            if p["mode"] == "browser":
+                needed = tpl.get("browser_checks", [])
+            else:
+                needed = tpl["required_checks"] if p["mode"] == "connector" else [c for c in tpl["required_checks"] if c != "tool_name"]
             missing = [c for c in needed if c not in p["checks"]]
-            if p["mode"] == "connector":
-                missing += [c for c in ("usage_unit", "output_retrieval") if p["checks"].get(c) in (None, "")]
+            if p["mode"] in ("connector", "browser"):
+                must = ("usage_unit", "download_method", "start_url") if p["mode"] == "browser" else ("usage_unit", "output_retrieval")
+                missing += [c for c in must if p["checks"].get(c) in (None, "")]
             if missing:
                 raise StudioError("INCOMPLETE", f"Verification needs observed values for {sorted(set(missing))}",
                                   missing=sorted(set(missing)))

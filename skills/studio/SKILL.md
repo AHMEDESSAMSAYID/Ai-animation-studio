@@ -29,6 +29,42 @@ schemas or file paths.
    your own judgement are NOT approval. Approve with the employee's name only after they clearly approve.
 9. The engine persists and unlocks the next stage. Report the next step in one sentence.
 
+## Working environment (check before any generation or download work)
+The studio runs in a **Claude Desktop** session on the employee's own computer (a Cowork task, or the Code tab /
+Claude Code with Chrome enabled), with **Claude in Chrome** connected. You — not the employee — operate the generation
+sites (Google Flow, Nano Banana / Gemini, Dreamina…) in Chrome: open the site, upload the approved references, paste
+the prompt, generate, download, and move the file into the project folder. The employee never copies prompts,
+clicks generate, downloads or moves files by hand.
+1. Look for browser tools whose name contains `claude-in-chrome` (if only an `enable__…claude-in-chrome` tool exists,
+   call it to enable them). If they are missing, stop generation work and tell the employee, in Arabic, exactly this
+   once:
+   > عشان أقدر أشتغل على مواقع التوليد بنفسي، محتاج حاجتين:
+   > ١. افتح جلسة جديدة في **تطبيق Claude Desktop** على جهازك (مش المتصفح ولا الموبايل)، وكمّل الشغل منها.
+   > ٢. نزّل إضافة **Claude in Chrome** من متجر كروم:
+   > https://chromewebstore.google.com/detail/claude/fcoeoabgfenejglbffodgkkbkcdhcgfn
+   > اضغط «Add to Chrome»، وسجّل دخول بنفس حساب Claude، وثبّتها في شريط الإضافات. وبعدين في Claude Desktop:
+   > Settings ← Connectors ← فعّل Claude in Chrome. (في Claude Code اكتب `/chrome` واختار Enabled by default.)
+   > الإضافة محتاجة اشتراك Claude مدفوع (Pro أو Max أو Team أو Enterprise).
+   Everything else (setup questions, writing, approvals, status) can continue without the browser.
+2. The only thing the employee does in Chrome is **sign in** to the provider (Google account for Flow / Gemini) the
+   first time a site asks. You never type, read or ask for passwords; if a login page or CAPTCHA appears, ask the
+   employee to complete it, then continue.
+3. Human decisions stay human, in chat: spend authorisation and creative approvals. Doing the clicks yourself never
+   replaces them.
+4. Provider mode is `browser` (tool-integration): record the site once with `capability record --mode browser`, run
+   the authorised capability test through the browser, then production attempts use `attempt prepare`, which returns
+   the browser plan to follow step by step.
+
+## One project folder (always)
+Every file of the production lives inside the project folder (the workspace; `files where` shows its path on this
+computer). Never save, export or leave a file on the Desktop, in Downloads, on another drive or in a temp folder.
+- After every download in Chrome run `files collect --attempt ATT` (or `files collect` for non-attempt files): it
+  moves the new files from Downloads/Desktop into `inbox/` inside the project, with a hash check and a record.
+- Files the employee gives you from anywhere are moved into the project automatically by the engine when used; tell
+  them the original was moved, not copied.
+- `next` reports `files_outside_project` as a blocker: collect them before anything else.
+- Never ask the employee to move, rename or organise files themselves.
+
 ## Foundation phases (run automatically, in order)
 | Phase | Engine signal | What you do without being asked |
 |---|---|---|
@@ -66,6 +102,8 @@ Rules for Phase B/C:
 | هبدأ شغل / I'm starting work (shared sync) | `sync start` |
 | خلصت / سلّم الدور / I'm done | `sync finish --message "short summary"` |
 | مين شغال دلوقتي؟ / Who is working now? | `sync status` |
+| الملفات فين؟ / Where are the files? | `files where` (one project folder) |
+| ولّد / نزّل الصورة أو الفيديو / Generate it | image/video-production in browser mode; you do the site work, then `files collect` |
 | ارفع شغلي / Save my work to the shared copy | `sync save` |
 
 ## Hard rules

@@ -1,5 +1,18 @@
 # Release notes
 
+## 1.2.0-rc.1 — 2026-12-19
+### Added
+- **Browser mode**: Claude operates the provider websites itself (Google Flow, Nano Banana / Gemini, Dreamina) in the
+  employee's Chrome through Claude in Chrome. `attempt prepare` returns a step-by-step browser plan; capability
+  records for browser mode need the observed start URL, download method and usage unit. New provider template
+  `google_flow`. The studio Skill checks for Claude Desktop + Claude in Chrome and gives the employee the exact
+  install steps in Arabic; the employee only signs in to sites and gives approvals in chat.
+- **One project folder**: every media file the engine uses from outside the workspace is moved into
+  `inbox/collected/DATE/` (hash checked, logged in `.studio/files.jsonl`, original removed). `files where|strays|
+  collect` move browser downloads from Downloads/Desktop into `inbox/ATTEMPT/`; `next` blocks while downloads of an
+  open attempt are still outside the project.
+- 6 tests (103 total).
+
 ## 1.1.0-rc.1 — 2026-12-11
 ### Added
 - Foundation reorganised into three phases managed by the Master Orchestrator: **A** Series Configuration →

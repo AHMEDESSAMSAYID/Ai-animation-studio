@@ -37,6 +37,18 @@ proposals and AI assessments; approvals by non-humans are refused.
 
 Errors: `NOT_YOUR_TURN`, `TURN_TAKEN`, `LOCAL_CHANGES`, `PUSH_REJECTED`, `DIVERGED`, `FILE_TOO_LARGE`, `GIT_MISSING`, `LFS_MISSING`.
 
+## Files: one project folder
+| Purpose | Command |
+|---|---|
+| Project folder on this computer, watched download folders | `files where` |
+| Media in Downloads/Desktop not yet in the project | `files strays [--hours 24]` |
+| Move a generation's downloads into `inbox/ATT/` | `files collect --attempt ATT` |
+| Move specific files / recent downloads in | `files collect --files A,B` · `files collect --hours 2` |
+
+Any `--file`/`--output` media path outside the project is moved into `inbox/collected/DATE/` automatically (hash checked,
+logged in `.studio/files.jsonl`). Browser-mode capability: `capability record --mode browser --checks
+'{"browser_tool":"claude-in-chrome","start_url":"…","download_method":"…","usage_unit":"…",…}'`.
+
 ## Setup wizard
 | Purpose | Command |
 |---|---|

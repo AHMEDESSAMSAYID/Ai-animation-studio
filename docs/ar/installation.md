@@ -7,6 +7,10 @@
   - ماك: `python3 --version` (ثبّته من python.org إن لم يكن موجوداً).
 - **FFmpeg** (مستحسن): مطلوب لفحص الفيديو والصوت تقنياً وللتحقق من ملف التصدير النهائي. بدونه لا يمكن اعتماد التصدير.
   - ويندوز: `winget install Gyan.FFmpeg` — ماك: `brew install ffmpeg`.
+- **تطبيق Claude Desktop** على جهاز كل موظف، و**Claude in Chrome** (إضافة كروم) مسجّلة بنفس حساب Claude ومفعّلة من
+  Settings ← Connectors. متاحة للاشتراكات المدفوعة (Pro / Max / Team / Enterprise). رابط الإضافة:
+  https://chromewebstore.google.com/detail/claude/fcoeoabgfenejglbffodgkkbkcdhcgfn
+  في Claude Code: شغّل `claude --chrome` أو اكتب `/chrome` واختر Enabled by default.
 - **Git** (فقط إذا كان الفريق في أماكن مختلفة ويستخدم المزامنة عبر GitHub): ويندوز `winget install Git.Git`
   (يتضمن Git LFS للصور والفيديو) — ماك: `brew install git git-lfs`. وحساب GitHub لكل موظف.
 - **مجلد مشترك** للفريق (مساحة العمل) خارج مجلد الإضافة وخارج Git، مثل مجلد على خادم الملفات أو قرص شبكي.

@@ -56,6 +56,8 @@ def build_parser() -> argparse.ArgumentParser:
     grp("sync", {"enable": ["--remote"], "join": [("--remote", REQ), ("--to", REQ)], "status": [("--offline", FLAG)],
                  "start": [], "save": ["--message"], "finish": ["--message"], "release": [("--reason", REQ)],
                  "enable-lfs": []})
+    grp("files", {"where": [], "strays": [("--hours", {"type": float, "default": 24})],
+                  "collect": ["--attempt", ("--files", {}), ("--hours", {"type": float})]})
     grp("series", {"create": [], "list": [], "show": []})
     grp("setup", {"next": [], "answer": [("--section", REQ), ("--field", REQ), ("--value", REQ),
                                           ("--status", {"default": "confirmed"}), ("--source", {"default": "user"}), "--reason"],
@@ -124,6 +126,9 @@ def build_parser() -> argparse.ArgumentParser:
     return p
 
 
+INBOUND = {("asset", "import-source"), ("asset", "add-version"), ("shot", "add-output"), ("attempt", "result")}
+
+
 def run(argv: list[str]) -> dict:
     from . import backup, handoff, qc, scale as scalemod, sheets
     from .assets import AssetRegistry
@@ -180,6 +185,25 @@ def run(argv: list[str]) -> dict:
     if not wsp:
         raise StudioError("WORKSPACE_REQUIRED", "No workspace selected. Run 'context set --workspace PATH --actor NAME'.")
     ws = Workspace.open(wsp)
+    from . import files as filesmod
+    # One location: media coming from outside the project folder is moved in before it is used.
+    if (g, act) in INBOUND:
+        for attr in ("file", "output"):
+            v = getattr(a, attr, None)
+            if v and filesmod.is_media(v):
+                setattr(a, attr, filesmod.bring_in(ws, v, actor, reason=f"{g} {act}"))
+    if g == "files":
+        if act == "where":
+            return filesmod.location(ws)
+        if act == "strays":
+            return {"project_folder": str(ws.root), "outside_project": filesmod.strays(ws, hours=a.hours)}
+        if act == "collect":
+            att = None
+            if a.attempt:
+                from .series import Series as _Series
+                from .costs import Ledger as _Ledger
+                att = _Ledger(_Series(ws, sid)).get(a.attempt)
+            return filesmod.collect(ws, actor, attempt=att, files=_csv(a.files) or None, hours=a.hours)
     if g == "sync":
         from . import sync
         if act == "enable":

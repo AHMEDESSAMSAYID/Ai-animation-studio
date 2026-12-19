@@ -100,7 +100,7 @@ class Ledger:
         elif caps["mode"] == "connector" and not caps.get("verified"):
             add("capability", False, f"connector for '{att['provider']}' not verified")
         else:
-            add("capability", True, f"{caps['mode']} mode" + (" (verified)" if caps.get("verified") else " (manual handoff)"))
+            add("capability", True, f"{caps['mode']} mode" + (" (verified)" if caps.get("verified") else " (manual handoff)" if caps["mode"] == "manual" else " (not verified yet)"))
             cu = caps["checks"].get("usage_unit")
             if cu and cu != att["unit"]:
                 add("unit", False, f"unit '{att['unit']}' differs from provider unit '{cu}'")

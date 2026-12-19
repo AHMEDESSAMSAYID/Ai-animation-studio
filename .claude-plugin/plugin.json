@@ -1,7 +1,7 @@
 {
   "name": "ma-ocean-animation-studio",
   "displayName": "MA Ocean Animation Studio",
-  "version": "1.1.0-rc.1",
+  "version": "1.2.0-rc.1",
   "description": "Arabic-first, AI-guided animation production: series setup wizard, versioned character/environment/prop references, episode and shot workflow with human approval gates, cost authorisation, QC and CapCut handoff.",
   "author": {"name": "MA Ocean"},
   "repository": "https://github.com/AHMEDESSAMSAYID/Ai-enimation-studio",

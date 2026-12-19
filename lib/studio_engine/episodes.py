@@ -204,6 +204,7 @@ class Episode:
     def submit(self, sid: str, data: dict | None, actor: str, *, base_dir: str | None = None,
                carried_forward: bool = False) -> dict:
         actor = check_actor(actor, human=False)
+        self.ws.actor = actor
         sdef = stage_def(sid)
         with self.ws.lock(actor):
             doc = self.doc()
@@ -363,7 +364,11 @@ class Episode:
         p = pathlib.Path(f).expanduser()
         if not p.is_absolute():
             p = (base or self.ws.root) / p
-        return p.resolve()
+        p = p.resolve()
+        from .files import bring_in, is_media
+        if is_media(p):
+            p = pathlib.Path(bring_in(self.ws, p, getattr(self.ws, "actor", None), reason=f"{self.id} stage media"))
+        return p
 
     def _cross_validate(self, sid: str, d: dict, doc: dict, warnings: list[str], base) -> None:
         errs: list[str] = []

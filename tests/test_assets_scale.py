@@ -20,10 +20,14 @@ def test_profile_required_before_profile_approval(configured):
 def test_source_reference_immutable_and_hashed(configured):
     st = configured
     src = figure_png(st.tmp / "orig.png")
+    original = src.read_bytes()
+    digest = inspect_image(src)["sha256"]
     r = st.run("asset", "import-source", "--asset", "CHAR_A", "--file", src)
     stored = st.ws / r["source"]["file"]
-    assert r["source"]["sha256"] == inspect_image(src)["sha256"]
+    assert r["source"]["sha256"] == digest
+    assert not src.exists()  # one location: the outside original was moved into the project folder
     assert not os.access(stored, os.W_OK) or os.geteuid() == 0  # read-only (root ignores mode bits)
+    src.write_bytes(original)
     assert st.run("asset", "import-source", "--asset", "CHAR_A", "--file", src)["duplicate"] is True
     os.chmod(stored, 0o644)
     stored.write_bytes(b"tampered")

@@ -119,7 +119,15 @@ def next_step(ctx: dict) -> dict:
         first = asset_todo[0]
         out["parallel_tracks"].append({"track": "assets", "skill": skill[first["type"]], "items": asset_todo})
     # attempts awaiting authorization
+    from . import files as filesmod
+    out["project_folder"] = str(ws.root)
     for att in Ledger(s).list():
+        if att["status"] in ("authorized", "executing") and att["provider"] != "mock":
+            since = (att.get("authorization") or {}).get("at")
+            outside = filesmod.strays(ws, since=since) if since else []
+            if outside:
+                out["blockers"].append({"files_outside_project": [x["path"] for x in outside[:10]], "attempt": att["id"],
+                                        "action": f"files collect --attempt {att['id']} (move downloads into the project folder)"})
         if att["status"] == "requested":
             out["pending_approvals"].append({"type": "spend_authorization", "attempt": att["id"],
                                              "provider": att["provider"], "estimate": att["estimated_usage"],
@@ -236,6 +244,8 @@ def summary_ar(n: dict) -> str:
         lines.append(f"المرحلة الحالية للحلقة {n.get('episode')}: {n['stage']['label_ar']} ({n['stage']['status']})")
     if n.get("pending_approvals"):
         lines.append(f"بانتظار الاعتماد: {len(n['pending_approvals'])}")
+    if any(isinstance(b, dict) and b.get("files_outside_project") for b in n.get("blockers", [])):
+        lines.append("في ملفات اتنزلت برّه مجلد المشروع، لازم تتنقل جوّه المشروع الأول")
     if (n.get("sync") or {}).get("mode") == "git":
         h = n["sync"].get("turn_holder")
         lines.append(f"الدور الآن مع: {h}" if h else "لا أحد يعمل الآن؛ ابدأ دورك قبل أي تعديل")
